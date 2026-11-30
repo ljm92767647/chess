@@ -1,6 +1,7 @@
-import {planContext} from './continuity.js?v=20261201-plan';
+import {openingRoadmap} from './roadmap.js';
+import {planContext} from './continuity.js?v=20261201-plan2';
 import {mountHome} from './home.js?v=20261020-thin1';
-import {assessedPlan,scoreText} from './plan-analysis.js?v=20261201-plan';
+import {assessedPlan,scoreText} from './plan-analysis.js?v=20261201-plan2';
 import {choosePlan} from './plan-choice.js?v=20261020-thin1';
 import {Chess} from './chess.js';
 import {sources} from './guides.js';
@@ -81,11 +82,11 @@ function calculate(searchMode='fast'){
  previewBase=null;cancelAnalysis();renderBoard();renderResearch();const id=request,fen=game.fen();
  const buttons=[$('#calculate'),$('#calculate-deep')];buttons.forEach(b=>b.disabled=true);
  $('#analysis-output').innerHTML='<p role="status">'+(searchMode==='deep'?'깊은 대응 탐색 중 · 약 18~30초':'빠른 대응 탐색 중 · 약 4~6초')+'</p>';
- try{worker=new Worker(new URL('./analysis-worker.js?v=20261201-plan',import.meta.url),{type:'module'});
+ try{worker=new Worker(new URL('./analysis-worker.js?v=20261201-plan2',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{if(data.id!==request||mode!=='free'||game.fen()!==data.fen)return;if(data.phase){$('#analysis-output').innerHTML='<p role="status">원래 구조를 이어가는 추가 후보와 상대의 강한 응수를 비교 중…</p>';return;}worker?.terminate();worker=null;buttons.forEach(b=>b.disabled=false);if(data.error){$('#analysis-output').textContent=data.error;return;}analysisResult=data;renderResearch();};
  worker.onerror=()=>{worker?.terminate();worker=null;if(id!==request)return;buttons.forEach(b=>b.disabled=false);$('#analysis-output').textContent='계산을 시작하지 못했습니다. 다시 시도하세요.';};
  const current=researchPosition(),p=choosePlan(current,active,researchSide,selectedCase,line);
- worker.postMessage({id,fen,history:[...freePrefix,...game.history()],searchMode,planMove:p.example,context:planContext(selectedCase.line,researchSide,freePrefix.length+game.history().length,selectedCase.plans[researchSide==='w'?0:1][6],selectedCase.plans[researchSide==='w'?0:1][2])});
+ worker.postMessage({id,fen,history:[...freePrefix,...game.history()],searchMode,planMove:p.example,context:planContext(selectedCase.line,researchSide,freePrefix.length+game.history().length,selectedCase.plans[researchSide==='w'?0:1][6],selectedCase.plans[researchSide==='w'?0:1][2],openingRoadmap(active,selectedCase,researchSide),active.name)});
  }catch{buttons.forEach(b=>b.disabled=false);$('#analysis-output').textContent='이 브라우저에서 계산 기능을 사용할 수 없습니다.';}
 }
 function showAnalysis(result){const root=$('#analysis-output');if(!root||(result.fen!==game.fen()&&previewBase?.result!==result))return;root.innerHTML=`<div class="analysis-meta">${previewBase?`후보 ${previewBase.index} 재생 중 · 계산 기준 국면의 결과<br>`:""}${esc(result.engine||'Stockfish')} · ${result.searchMode==='deep'?'깊은 탐색':'빠른 탐색'} · 탐색 깊이 ${result.depth} · ${result.nodes.toLocaleString()}노드</div>${!result.candidates.length?(result.terminal?'<p>종료된 국면입니다. 더 둘 수 없습니다.</p>':'<p>이 시간 안에 비교 가능한 후보를 완성하지 못했습니다. 다시 계산해 보세요.</p>'):result.candidates.map((x,i)=>{const e=explainCandidate(result.fen,x.san,active,researchSide);return `<div class="candidate"><div><b>비교 후보 ${i} ${i===0?'(엔진의 계산 추천)':x.role==='fallback'?'(엔진 추천 반복)':'(오프닝 계획 연결)'} · ${esc(x.san)}</b><button data-pv="${i}">수순 확인</button></div><p>${esc(e.text)}</p>${i>0?`<p class="continuation-note">${esc(x.role==='fallback'?result.continuation?.status==='opponent'?'상대의 최선 응수를 가정합니다. 내 계획은 응수 뒤 다시 확인하세요.':result.continuation?.status==='pending'?'비교 미완료 · 깊은 탐색으로 재확인하세요.':'유지 조건을 만족한 후보를 찾지 못해 후보 0을 반복합니다. 새 계획을 검토하세요.':x.continuity?.castle?'같은 목표를 다른 순서로 준비 · 캐슬링 먼저':x.continuity?.prepares?'같은 목표를 다른 순서로 준비 · 전개 먼저':'상대의 계산 응수 뒤 원래 구조와 계획 연결')}</p>`:''}<p class="candidate-score">${scoreText(x)} · 깊이 ${x.depth||0} · 현재 차례 진영 기준</p><small>${esc(e.relation)}</small><div class="pv">${x.pv.map((m,j)=>`<button data-candidate="${i}" data-ply="${j+1}" aria-label="후보 ${i} ${j+1}반수까지 보기">${j+1}. ${esc(m)}</button>`).join('<span> → </span>')}</div></div>`;}).join('')}<p class="small muted">+는 현재 차례 진영에 유리하다는 뜻입니다. 수순은 이전·다음으로 확인하세요. 계산은 시간 제한이 있습니다.</p>`;

@@ -1,5 +1,5 @@
-import {replay,parseInfo,collectResult,toCandidate} from './uci.js?v=20261201-plan';
-import {SEARCH_MODES,planSearchMoves,rankContinuations} from './continuity.js?v=20261201-plan';
+import {replay,parseInfo,collectResult,toCandidate} from './uci.js?v=20261201-plan2';
+import {SEARCH_MODES,planSearchMoves,rankContinuations} from './continuity.js?v=20261201-plan2';
 let engine=null,watchdog=null;
 const merit=x=>x.scoreKind==='mate'?(x.score>0?100000-x.score:-100000-x.score):x.score;
 self.onmessage=({data})=>{

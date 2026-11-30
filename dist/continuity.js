@@ -1,8 +1,8 @@
 import {Chess} from './chess.js';
 export const SEARCH_MODES={fast:{label:'빠른 대응 탐색',mainMs:3500,planMs:2500},deep:{label:'깊은 대응 탐색',mainMs:18000,planMs:12000}};
-export function planContext(line,side,ply=0,goal='',breakPlan=''){
+export function planContext(line,side,ply=0,goal='',breakPlan='',route=null,name=''){
  const c=new Chess(),frames=[c.fen()];for(const san of line.replace(/\d+\.(\.\.)?/g,'').trim().split(/\s+/).filter(Boolean)){c.move(san);frames.push(c.fen());}
- return {side,ply,frames,goal,breaks:[...new Set(breakPlan.match(/[a-h][3-6]/g)||[])]};
+ return {side,ply,frames,goal,route,name,breaks:[...new Set(breakPlan.match(/[a-h][3-6]/g)||[])]};
 }
 const list=(c,side,type)=>c.board().flat().filter(p=>p?.color===side&&p.type===type);
 const dist=(a,b)=>Math.abs(a.charCodeAt(0)-b.charCodeAt(0))+Math.abs(+a[1]-b[1]);
@@ -45,11 +45,11 @@ export function rankContinuations(result,ctx){
  const selected=usable[0],status=!own?'opponent':!enough?'pending':selected?(selected.continuity.prepares?'prepare':'maintain'):'new';
  const fallback={...evaluated.find(x=>x.san===engine.san),role:'fallback'};
  const plans=selected?usable.slice(0,3).map(x=>({...x,role:'opening'})):[fallback];
- return {...result,candidates:[{...evaluated.find(x=>x.san===engine.san),role:'engine'},...plans],continuation:{status,selectedIndex:1,goal:ctx.goal,compared:original.length,allowanceCp:50,note:'엔진 우선 후보 대비 평가 차이 0.50 이내 후보에서 폰 구조 50%·비숍/나이트 배치 30%·킹 배치 10%·파일 10%를 비교합니다. 상대의 계산 응수 뒤 구조 적합도를 점검하는 학습용 규칙이며 장기 계획의 보장은 아닙니다.'}};
+ return {...result,candidates:[{...evaluated.find(x=>x.san===engine.san),role:'engine'},...plans],continuation:{status,selectedIndex:1,goal:ctx.goal,route:ctx.route,name:ctx.name,compared:original.length,allowanceCp:50,note:'엔진 우선 후보 대비 평가 차이 0.50 이내 후보에서 폰 구조 50%·비숍/나이트 배치 30%·킹 배치 10%·파일 10%를 비교합니다. 상대의 계산 응수 뒤 구조 적합도를 점검하는 학습용 규칙이며 장기 계획의 보장은 아닙니다.'}};
 }
 export function continuationAdvice(d,result,side,explain){
  const meta=result.continuation;if(!meta)return null;
  const status=meta.status,x=result.candidates[1],labels={maintain:'원래 목표 유지',prepare:'같은 목표 · 순서 조정',new:'새 계획 검토',opponent:'상대의 강한 응수부터 확인',pending:'비교 부족 · 판단 보류'};
  const why={maintain:'상대의 계산 응수 뒤에도 원래 구조와 말 배치를 이어가는 후보입니다.',prepare:x.continuity?.castle?'캐슬링으로 킹 안전을 먼저 갖추며 원래 중앙·전개 목표를 준비합니다.':'말 전개를 먼저 하며 원래 구조와 목표를 준비합니다.',new:'이번에 비교한 후보 중 평가와 구조 조건을 함께 만족하는 유지 후보를 찾지 못했습니다. 후보 1에는 후보 0을 다시 표시합니다.',opponent:'상대가 협조하는 수를 고르지 않습니다. 후보 1도 엔진의 상대 우선 응수이며, 그 수를 둔 뒤 내 계획을 다시 탐색하세요.',pending:'같은 깊이의 후보 비교나 응수 탐색이 충분하지 않습니다. 후보 1은 엔진 추천을 반복하며 깊은 탐색으로 재확인하세요.'};
- return {...d,checked:status!=='pending',selected:status==='maintain'?'continue':status==='prepare'?'respond':status==='new'?'switch':'pending',verdict:labels[status],because:why[status],first:`${x.san} · ${explain(x.san)}`,example:x.san,pvSummary:x.pv.slice(0,4).join(' → '),comparisonText:`후보 0: ${result.candidates[0].san} / 후보 1: ${x.san} · ${result.depth} 깊이 · ${meta.compared}개 후보 비교`,criteria:meta.note,route:{...d.route,goal:meta.goal||d.route.goal},note:meta.note};
+ return {...d,planName:meta.name||d.planName,checked:status!=='pending',selected:status==='maintain'?'continue':status==='prepare'?'respond':status==='new'?'switch':'pending',verdict:labels[status],because:why[status],first:`${x.san} · ${explain(x.san)}`,example:x.san,pvSummary:x.pv.slice(0,4).join(' → '),comparisonText:`후보 0: ${result.candidates[0].san} / 후보 1: ${x.san} · ${result.depth} 깊이 · ${meta.compared}개 후보 비교`,criteria:meta.note,route:{...(meta.route||d.route),goal:meta.goal||d.route.goal},note:meta.note};
 }
