@@ -304,6 +304,131 @@ function facts(g){
 
 /* ---------- 5. 실행 ---------- */
 let painting = false;
+/* ---------- 8. 폰·기물 배치 긴 단락 → 표 ---------- */
+function layout(){
+  const det = [...document.querySelectorAll('#learning details.compact-detail')]
+    .find(d => /폰[·・]기물 배치/.test(d.querySelector('summary')?.textContent || ''));
+  if (!det || det.dataset.atlasTable) return;
+  const col = det.querySelector('.structure-layout > div:last-child');
+  if (!col) return;
+  const rows = [];
+  col.querySelectorAll(':scope > p').forEach(pEl => {
+    const b = pEl.querySelector('b');
+    if (b){
+      const key = b.textContent.replace(/\s*은 이렇게$/, '').trim();
+      const val = pEl.innerHTML.split(/<br\s*\/?>/i).slice(1).join(' ')
+        .replace(/<[^>]+>/g, '').trim();
+      if (val) rows.push([key === '폰' ? '폰 구조' : key, val.replace(/^[백흑]\s*:\s*/, '')]);
+      return;
+    }
+    (pEl.innerHTML.split(/<br\s*\/?>/i)).forEach(frag => {
+      const t = frag.replace(/<[^>]+>/g, '').trim();
+      const m = t.match(/^(폰 없는 세로줄|폰이 겹친 세로줄)\s*:\s*(.+)$/);
+      if (!m) return;
+      const v = m[2].replace(/\s*\/?\s*[백흑] 없음/g, '').trim();
+      if (v && v !== '없음') rows.push([m[1], v]);
+    });
+  });
+  if (!rows.length) return;
+  det.dataset.atlasTable = '1';
+  const el = document.createElement('div');
+  el.className = 'atlas-facts';
+  el.innerHTML = rows.map(([k, v]) => `<u>${esc(k)}</u><span>${esc(v)}</span>`).join('');
+  col.innerHTML = '';
+  col.append(el);
+}
+
+/* ---------- 9. 홈: 목적 바를 실제 필터로 ---------- */
+const pick = {focus: new Set(), path: new Set()};
+function homeFilter(){
+  const banner = document.getElementById('purpose-banner');
+  const list = document.getElementById('library-results');
+  if (!banner || !list) return;
+
+  if (!banner.dataset.atlasFilter){
+    banner.dataset.atlasFilter = '1';
+    banner.addEventListener('click', e => {
+      const chip = e.target.closest('.purpose-chip');
+      if (!chip || currentGuide() || !document.getElementById('library-results')) return;
+      e.preventDefault(); e.stopPropagation();
+      const kind = chip.dataset.focus ? 'focus' : chip.dataset.path ? 'path' : null;
+      if (!kind) return;
+      const id = chip.dataset[kind];
+      pick[kind].has(id) ? pick[kind].delete(id) : pick[kind].add(id);
+      apply();
+    }, true);
+  }
+  if (!list.dataset.atlasWatch){
+    list.dataset.atlasWatch = '1';
+    new MutationObserver(() => apply()).observe(list, {childList: true});
+  }
+  apply();
+
+  function apply(){
+    const banner = document.getElementById('purpose-banner');
+    const list = document.getElementById('library-results');
+    if (!banner || !list || currentGuide()) return;
+
+    banner.querySelectorAll('.purpose-chip').forEach(c => {
+      const kind = c.dataset.focus ? 'focus' : c.dataset.path ? 'path' : null;
+      const on = !!kind && pick[kind].has(c.dataset[kind]);
+      c.classList.toggle('lit', on);
+      c.setAttribute('role', 'button');
+      c.setAttribute('tabindex', '0');
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    let shown = 0;
+    list.querySelectorAll('.card').forEach(card => {
+      const id = (card.getAttribute('href') || '').split('/')[1];
+      const g = guides.find(x => x.id === id);
+      let ok = true;
+      if (g){
+        const pr = profile(g);
+        if (pick.focus.size && ![...pick.focus].some(f => pr.focus.includes(f))) ok = false;
+        if (ok && pick.path.size && ![...pick.path].some(f => pr.paths.includes(f))) ok = false;
+      }
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+
+    const on = pick.focus.size + pick.path.size;
+    const head = banner.querySelector('.purpose-heading strong');
+    if (head) head.textContent = '목적으로 고르기';
+
+    const h1 = document.querySelector('#main h1');
+    if (h1) h1.textContent = '핵심 오프닝 ' + (on ? shown : list.querySelectorAll('.card').length) + '개';
+
+    let reset = document.querySelector('#main .atlas-reset');
+    if (on && !reset){
+      reset = document.createElement('button');
+      reset.className = 'atlas-reset';
+      reset.type = 'button';
+      reset.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        pick.focus.clear(); pick.path.clear(); apply();
+      }, true);
+      h1?.after(reset);
+    }
+    if (reset){
+      if (!on){ reset.remove(); }
+      else {
+        const names = [...pick.focus].map(i => PURPOSE[i])
+          .concat([...pick.path].map(i => DIR[i])).filter(Boolean);
+        reset.innerHTML = '<i>' + esc(names.join(' + ')) + '</i> 해제';
+      }
+    }
+
+    let none = list.querySelector('.atlas-none');
+    if (!shown && !none){
+      none = document.createElement('div');
+      none.className = 'empty atlas-none';
+      none.textContent = '고른 목적에 맞는 오프닝이 없습니다. 조건을 줄여 보세요.';
+      list.append(none);
+    } else if (shown && none){ none.remove(); }
+  }
+}
+
 function paint(){
   if (painting) return;
   painting = true;
@@ -313,8 +438,8 @@ function paint(){
     if (g && document.querySelector('#main .title-row')){
       meta(g); strategyTab(); facts(g); terms(); next(g);
     }
-    tidy();
-    why(); research();
+    tidy(); layout();
+    why(); research(); homeFilter();
   } catch (e) { /* 렌더 도중 호출돼도 화면을 막지 않는다 */ }
   painting = false;
 }

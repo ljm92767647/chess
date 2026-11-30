@@ -300,3 +300,15 @@ html.atlas .coordinate,html.atlas .mini-square small{color:#6B5B41!important}
 html.atlas .sq.dark-square .coordinate{color:#F1EADC!important}
 html.atlas #toast{background:#2A2219!important;color:#F6F2E8!important}
 html.atlas .structure-board{border-color:#3A3225!important}
+
+/* ── 홈: 목적 필터 ─────────────────────────────────── */
+html.atlas #purpose-banner .purpose-chip{cursor:pointer;transition:border-color .12s,color .12s}
+html.atlas #purpose-banner .purpose-chip:hover{border-color:var(--ac)!important;color:var(--ac)!important}
+html.atlas #purpose-banner .purpose-chip:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+html.atlas .atlas-reset{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 2px;
+  padding:5px 10px;font:500 11px/1.5 var(--sans);letter-spacing:.02em;
+  color:var(--mut)!important;background:none!important;
+  border:1px solid var(--ln)!important;cursor:pointer}
+html.atlas .atlas-reset i{font-style:normal;color:var(--ac)!important;font-weight:600}
+html.atlas .atlas-reset:hover{color:var(--ac)!important;border-color:var(--ac)!important}
+html.atlas .atlas-none{margin-top:4px}
