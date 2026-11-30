@@ -1,0 +1,302 @@
+/* ===========================================================
+   ATLAS · PARCHMENT  —  고급·미니멀 스킨 + 레이아웃 정리 오버레이
+   기존 파일은 건드리지 않고 마지막에 얹는다.
+   =========================================================== */
+@font-face{font-family:'Atlas Display';src:url(assets/atlas-display.woff) format('woff');
+  font-weight:400;font-style:normal;font-display:swap}
+
+html.atlas{
+  --pg:#F1EEE5; --sf:#FBF9F4; --sf2:#F5F2EA; --ln:#DDD6C6; --ln2:#E9E4D8;
+  --ink:#191613; --mut:#6A6153; --mut2:#9A9183; --ac:#7B3B2E; --ac-s:#9A5141; --ac2:#F2E7E2;
+  --sans:'Inter','Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;
+  --disp:'Atlas Display','Noto Serif KR',serif;
+  --r:0px;
+}
+/* ── 레거시 토큰 재매핑: 파란 테마 전부 파치먼트로 ───────── */
+html.atlas{
+  --bg:#FBF9F4; --surface:#F5F2EA; --text:#191613; --muted:#6A6153;
+  --line:#DDD6C6; --blue:#7B3B2E; --tint:#F2E7E2;
+  --board-light:#EDE6D6; --board-dark:#B9A98C;
+  --shadow:none;
+}
+html.atlas body.dark{
+  --bg:#FBF9F4; --surface:#F5F2EA; --text:#191613; --muted:#6A6153;
+  --line:#DDD6C6; --blue:#7B3B2E; --tint:#F2E7E2;
+}
+html.atlas, html.atlas body{background:var(--pg)!important;color:var(--ink)!important}
+html.atlas body{font-family:var(--sans)!important}
+html.atlas *{border-radius:0!important}
+html.atlas ::selection{background:var(--ac2)}
+
+/* ── 헤더 ───────────────────────────────────────────── */
+html.atlas header{background:var(--pg)!important;border-bottom:1px solid var(--ln)!important;
+  box-shadow:none!important;backdrop-filter:none!important}
+html.atlas .brand span b{font-family:var(--sans)!important;font-weight:700!important;font-size:13px!important;
+  letter-spacing:.22em!important;color:var(--ink)!important}
+html.atlas .brand span small{font-size:7.5px!important;letter-spacing:.3em!important;color:var(--mut2)!important}
+html.atlas .brand .logo{background:none!important;color:var(--ac)!important;box-shadow:none!important}
+html.atlas #menu,html.atlas #theme{background:none!important;border:1px solid var(--ln)!important;
+  color:var(--mut)!important;box-shadow:none!important}
+
+/* ── 목적 바: 홈에서는 접힌 요약, 상세에서는 숨김 ──────── */
+html.atlas #purpose-banner{border-bottom:1px solid var(--ln2)}
+html.atlas .purpose-box{background:var(--sf2)!important;border:0!important;box-shadow:none!important}
+html.atlas .purpose-box>summary{padding:11px 0!important}
+html.atlas .purpose-heading strong{font:700 10px/1 var(--sans)!important;letter-spacing:.24em!important;
+  color:var(--mut)!important}
+html.atlas .purpose-chip{background:none!important;border:1px solid var(--ln)!important;
+  color:var(--mut2)!important;font:500 11.5px/1 var(--sans)!important;letter-spacing:.04em!important;
+  padding:7px 12px!important;box-shadow:none!important}
+html.atlas .purpose-chip.lit{border-color:var(--ac)!important;color:var(--ac)!important;background:none!important}
+html.atlas .purpose-chip .focus-dot{display:none!important}
+html.atlas .path-label{font:700 10px/1 var(--sans)!important;letter-spacing:.24em!important;color:var(--mut2)!important}
+html.atlas .purpose-item,html.atlas .direction-item{background:var(--sf)!important;border:1px solid var(--ln2)!important}
+html.atlas .purpose-item.emphasis,html.atlas .direction-item.emphasis{border-color:var(--ac)!important}
+html.atlas body.reading-mode #purpose-banner{display:none!important}
+
+/* ── 제목부 ─────────────────────────────────────────── */
+html.atlas .crumb,html.atlas .crumb a{font:400 11px/1 var(--sans)!important;letter-spacing:.14em!important;
+  color:var(--mut2)!important;text-decoration:none}
+html.atlas .eyebrow{font:500 9.5px/1 var(--sans)!important;letter-spacing:.34em!important;color:var(--ac)!important}
+html.atlas .title-row h1{font-family:var(--disp)!important;font-weight:400!important;
+  font-size:clamp(28px,3.4vw,42px)!important;line-height:1.08!important;letter-spacing:-.01em!important;
+  color:var(--ink)!important;margin:12px 0 0!important}
+html.atlas .title-row h1 .opening-side{font-family:var(--sans)!important;font-weight:400!important;
+  font-size:.38em!important;letter-spacing:.3em!important;color:var(--mut)!important;vertical-align:.5em}
+html.atlas .subtitle{font:400 13px/1.8 var(--sans)!important;color:var(--mut)!important;max-width:620px}
+html.atlas .save{background:none!important;border:1px solid var(--ln)!important;color:var(--mut)!important;
+  font:500 11px/1 var(--sans)!important;letter-spacing:.12em!important;padding:10px 15px!important;box-shadow:none!important}
+
+/* 제목 아래 한 줄 메타 (목적 바를 대신한다) */
+html.atlas .atlas-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:16px 0 0;
+  border-top:1px solid var(--ln2);border-bottom:1px solid var(--ln2)}
+html.atlas .atlas-meta div{padding:11px 20px;border-left:1px solid var(--ln2)}
+html.atlas .atlas-meta div:first-child{padding-left:0;border-left:0}
+html.atlas .atlas-meta u{display:block;text-decoration:none;font:500 8.5px/1 var(--sans);
+  letter-spacing:.24em;color:var(--mut2);margin-bottom:8px}
+html.atlas .atlas-meta b{font-family:var(--disp);font-weight:400;font-size:17px;color:var(--ink)}
+html.atlas .atlas-meta .wide{margin-left:auto;text-align:right;border-left:0}
+html.atlas .atlas-meta .wide b{font-family:var(--sans);font-size:11.5px;font-weight:500;
+  letter-spacing:.1em;color:var(--mut);line-height:1.7}
+
+/* ── 작업 영역: 보드 + 패널 ──────────────────────────── */
+html.atlas .workspace{gap:26px!important}
+html.atlas .board-card,html.atlas .panel{background:var(--sf)!important;border:1px solid var(--ln)!important;
+  box-shadow:none!important}
+html.atlas .board-head{border-bottom:1px solid var(--ln2)!important;padding:14px 18px!important}
+html.atlas .board-head #board-mode-label{font:500 10px/1 var(--sans)!important;letter-spacing:.26em!important;
+  color:var(--mut)!important}
+html.atlas .board-head small{font:500 10px/1 var(--sans)!important;letter-spacing:.16em!important;color:var(--mut2)!important}
+html.atlas .board-controls{border-top:1px solid var(--ln2)!important;padding:13px 18px!important}
+html.atlas .board-controls button{background:none!important;border:1px solid var(--ln)!important;
+  color:var(--mut)!important;box-shadow:none!important}
+html.atlas .board-controls #play{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
+html.atlas .mode-label{font:500 10.5px/1 var(--sans)!important;letter-spacing:.14em!important;color:var(--mut2)!important}
+html.atlas .panel-top{display:none!important}           /* '오프닝 연구실' 제목 제거 */
+html.atlas .tabs{border-bottom:1px solid var(--ln)!important;gap:0!important;padding:0!important;background:none!important}
+html.atlas .tabs button{flex:1;background:none!important;border:0!important;border-right:1px solid var(--ln2)!important;
+  color:var(--mut2)!important;font:500 11.5px/1 var(--sans)!important;letter-spacing:.14em!important;
+  padding:16px 0!important;box-shadow:none!important;position:relative}
+html.atlas .tabs button:last-child{border-right:0!important}
+html.atlas .tabs button.active{color:var(--ink)!important;background:none!important}
+html.atlas .tabs button.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ac)}
+
+/* 보드 아래 '이 수의 목적' 한 줄 */
+html.atlas .atlas-why{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;
+  border-top:1px solid var(--ln2);background:var(--sf2)}
+html.atlas .atlas-why u{text-decoration:none;flex:0 0 auto;font:500 8.5px/1.9 var(--sans);
+  letter-spacing:.2em;color:var(--ac);white-space:nowrap}
+html.atlas .atlas-why p{font:400 12.5px/1.7 var(--sans);color:var(--ink);margin:0}
+html.atlas .atlas-why.is-idle p{color:var(--mut2)}
+
+/* 수순 목록 */
+html.atlas .move-list button{background:var(--sf2)!important;border:1px solid var(--ln2)!important;
+  font:500 12.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;color:var(--ink)!important;box-shadow:none!important}
+html.atlas .move-list button.current{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
+html.atlas .move-list small{color:var(--mut2)!important;font:500 11px/1 var(--sans)!important}
+
+/* 버튼 */
+html.atlas button.primary,html.atlas .cta{background:var(--ac)!important;border:1px solid var(--ac)!important;
+  color:#fff!important;font:600 12px/1 var(--sans)!important;letter-spacing:.16em!important;
+  padding:15px 22px!important;box-shadow:none!important}
+html.atlas .panel-body>button.wide:not(.primary){background:none!important;border:1px solid var(--ln)!important;
+  color:var(--mut)!important;font:500 12px/1 var(--sans)!important;letter-spacing:.14em!important;padding:15px 0!important}
+
+/* 공통 블록 */
+html.atlas .callout{background:var(--sf2)!important;border:0!important;border-left:2px solid var(--ac)!important;
+  box-shadow:none!important}
+html.atlas .callout strong{font:600 11px/1 var(--sans)!important;letter-spacing:.16em!important;color:var(--ac)!important}
+html.atlas details.compact-detail,html.atlas details.rulebook{background:none!important;border:0!important;
+  border-top:1px solid var(--ln2)!important;box-shadow:none!important}
+html.atlas details>summary{font:600 12px/1 var(--sans)!important;letter-spacing:.1em!important;color:var(--mut)!important}
+html.atlas .section-heading h2,html.atlas #case-content h3,html.atlas #learning h3{
+  font-family:var(--disp)!important;font-weight:400!important;letter-spacing:-.005em!important;color:var(--ink)!important}
+html.atlas .line-select,html.atlas select{background:var(--sf)!important;border:1px solid var(--ln)!important;
+  color:var(--ink)!important;font:500 12px/1 var(--sans)!important;box-shadow:none!important}
+html.atlas .source-inline a{font:400 10px/1 var(--sans)!important;letter-spacing:.14em!important;color:var(--mut2)!important}
+html.atlas #sidebar{background:var(--sf)!important;border-right:1px solid var(--ln)!important}
+html.atlas .side-link{color:var(--mut)!important}
+html.atlas .side-link.selected{color:var(--ac)!important;background:var(--ac2)!important}
+
+/* ── 폰 구조 요약 표 (긴 단락 대신) ──────────────────── */
+html.atlas .atlas-facts{display:grid;grid-template-columns:auto 1fr;gap:0;margin:14px 0 0;
+  border-top:1px solid var(--ln2)}
+html.atlas .atlas-facts u{text-decoration:none;font:500 10px/1.6 var(--sans);letter-spacing:.16em;
+  color:var(--mut2);padding:10px 22px 10px 0;border-bottom:1px solid var(--ln2);white-space:nowrap}
+html.atlas .atlas-facts span{font:400 12.5px/1.6 var(--sans);color:var(--ink);
+  padding:10px 0;border-bottom:1px solid var(--ln2)}
+
+/* ── 다음에 볼 것 ───────────────────────────────────── */
+html.atlas .atlas-next{margin:26px 0 0;border-top:1px solid var(--ln)}
+html.atlas .atlas-next p{font:500 9.5px/1 var(--sans);letter-spacing:.24em;color:var(--mut2);margin:18px 0 12px}
+html.atlas .atlas-next div{display:flex;flex-wrap:wrap;gap:10px}
+html.atlas .atlas-next a{display:flex;align-items:baseline;gap:10px;border:1px solid var(--ln);
+  padding:13px 16px;text-decoration:none;color:var(--ink);font:500 13px/1 var(--sans)}
+html.atlas .atlas-next a small{font:400 10px/1 var(--sans);letter-spacing:.12em;color:var(--mut2)}
+html.atlas .atlas-next a:hover{border-color:var(--ac);color:var(--ac)}
+
+/* ── 용어 툴팁 ──────────────────────────────────────── */
+html.atlas .atlas-term{border-bottom:1px dotted var(--mut2);cursor:help}
+
+/* ── 시작 페이지 ────────────────────────────────────── */
+.atlas-splash{position:fixed;inset:0;z-index:9999;display:none;overflow:hidden;background:#140f0c}
+.atlas-splash.on{display:block}
+html.atlas-locked,html.atlas-locked body{overflow:hidden!important}
+.atlas-splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%}
+.atlas-splash .sc{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(14,10,8,.62) 0%,rgba(14,10,8,.30) 26%,rgba(14,10,8,.42) 54%,rgba(14,10,8,.88) 100%),
+             radial-gradient(74% 58% at 50% 46%,rgba(14,10,8,0) 36%,rgba(14,10,8,.56) 100%)}
+.atlas-splash .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:0 24px}
+.atlas-splash .k{font:500 10px/1 var(--sans,'Inter',sans-serif);letter-spacing:.44em;color:#D9A892;
+  text-transform:uppercase}
+.atlas-splash h1{font-family:'Atlas Display','Noto Serif KR',serif;font-weight:400;
+  font-size:clamp(42px,6.4vw,88px);line-height:1.02;letter-spacing:-.012em;color:#F6F1E8;margin:22px 0 0;
+  text-shadow:0 2px 40px rgba(0,0,0,.5)}
+.atlas-splash .ko{font:400 12.5px/1 var(--sans,'Inter',sans-serif);letter-spacing:.4em;
+  color:rgba(246,241,232,.68);margin-top:20px}
+.atlas-splash .ln{width:52px;height:1px;background:#B9735C;margin:34px 0 0}
+.atlas-splash button{margin-top:40px;background:none;border:1px solid rgba(246,241,232,.5);color:#F6F1E8;
+  font:600 12px/1 var(--sans,'Inter',sans-serif);letter-spacing:.42em;padding:19px 46px 19px 52px;
+  cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.atlas-splash button:hover{background:#F6F1E8;border-color:#F6F1E8;color:#191613}
+.atlas-splash .ft{position:absolute;left:0;right:0;bottom:26px;text-align:center;
+  font:400 10px/1 var(--sans,'Inter',sans-serif);letter-spacing:.26em;color:rgba(246,241,232,.4)}
+@media (max-width:760px){
+  .atlas-splash img{object-position:58% 52%}
+  .atlas-splash h1{font-size:clamp(38px,13vw,52px)}
+  .atlas-splash .ko{font-size:11px;letter-spacing:.34em;margin-top:16px}
+  .atlas-splash .ln{margin-top:26px}
+  .atlas-splash button{margin-top:32px;padding:18px 0;width:min(300px,78vw);letter-spacing:.38em}
+  .atlas-splash .sc{background:linear-gradient(180deg,rgba(14,10,8,.72) 0%,rgba(14,10,8,.34) 24%,rgba(14,10,8,.5) 56%,rgba(14,10,8,.92) 100%)}
+}
+@media (orientation:portrait) and (max-width:860px){
+  .atlas-splash img{content:url(assets/start-bg-portrait.jpg);object-position:50% 50%}
+}
+
+/* ── 모바일 ─────────────────────────────────────────── */
+@media (max-width:760px){
+  html.atlas .atlas-meta div{padding:10px 14px}
+  html.atlas .atlas-meta .wide{width:100%;margin-left:0;text-align:left;padding-left:0;border-top:1px solid var(--ln2)}
+  html.atlas .tabs button{font-size:10.5px!important;letter-spacing:.06em!important;padding:14px 0!important}
+  html.atlas .atlas-facts{grid-template-columns:1fr}
+  html.atlas .atlas-facts u{padding:10px 0 2px;border-bottom:0}
+  html.atlas .atlas-facts span{padding:0 0 10px}
+  html.atlas .atlas-next a{flex:1 1 100%}
+}
+
+/* ── 보드 색: 파치먼트 팔레트 ────────────────────────── */
+html.atlas{--board-light:#EDE6D6!important;--board-dark:#B9A98C!important}
+html.atlas .board-frame{background:#3A3225!important;padding:14px 15px 16px!important;box-shadow:none!important}
+html.atlas .board-card{padding:0!important}
+html.atlas .board-head{margin:0!important}
+html.atlas .board-frame{margin:16px 18px 0!important}
+html.atlas .board-controls{margin:14px 0 0!important}
+html.atlas .board{max-width:none}
+html.atlas .workspace{grid-template-columns:minmax(0,1fr) 470px!important}
+
+/* 상세 화면에서는 목적 바를 숨긴다 (제목 아래 한 줄 메타가 대신한다) */
+html.atlas-detail #purpose-banner{display:none!important}
+
+/* 메타 줄: 목적은 아래 한 줄로 */
+html.atlas .atlas-meta{align-items:stretch}
+html.atlas .atlas-meta .wide{flex:1 0 100%;margin-left:0;text-align:left;padding:12px 0 12px;
+  border-left:0;border-top:1px solid var(--ln2)}
+html.atlas .atlas-meta .wide u{margin-bottom:7px}
+
+/* 보드 크기 제한 — 한 화면에 들어오게 */
+html.atlas .board-frame{max-width:528px;margin-left:auto!important;margin-right:auto!important}
+html.atlas .board-card{display:flex;flex-direction:column}
+html.atlas .board-controls{padding:14px 18px!important;margin:14px 0 0!important;border-top:1px solid var(--ln2)}
+html.atlas .mode-label{padding:0 18px 14px!important;margin:0!important}
+/* 제목 옆 진영 표기 */
+html.atlas .title-row h1 .opening-side{vertical-align:baseline!important;font-size:.34em!important;
+  margin-left:.5em;letter-spacing:.26em!important}
+/* 메타 목적 줄 */
+html.atlas .atlas-meta .wide b{display:block;line-height:1.9}
+html.atlas .atlas-meta .wide{padding-bottom:13px}
+
+/* ── 전략 탭 내부 ───────────────────────────────────── */
+html.atlas #learning{padding:20px 22px 0!important;background:none!important}
+html.atlas #learning .line-select{width:100%;padding:12px 14px!important;margin:0 0 4px}
+html.atlas .roadmap-card{background:var(--sf2)!important;border:0!important;border-left:2px solid var(--ac)!important;
+  box-shadow:none!important;padding:18px 20px!important;margin:18px 0 0!important}
+html.atlas .roadmap-card .eyebrow,html.atlas #learning .eyebrow{font:500 9px/1 var(--sans)!important;
+  letter-spacing:.24em!important;color:var(--mut2)!important}
+html.atlas .roadmap-card h3,html.atlas .roadmap-card h4{font-family:var(--disp)!important;font-weight:400!important;
+  font-size:19px!important;color:var(--ink)!important;letter-spacing:-.005em!important;margin:10px 0 10px!important}
+html.atlas .roadmap-steps{counter-reset:none}
+html.atlas .roadmap-steps li,html.atlas .essential-plan li{border-top:1px solid var(--ln2)!important;
+  background:none!important;color:var(--ink)!important;font:400 12.5px/1.7 var(--sans)!important}
+html.atlas .roadmap-steps li b,html.atlas .roadmap-steps li span:first-child{color:var(--ac)!important}
+html.atlas .roadmap-steps li::marker,html.atlas .essential-plan li::marker{color:var(--ac)}
+html.atlas .roadmap-gain,html.atlas .roadmap-finish{background:var(--sf)!important;border:1px solid var(--ln2)!important;
+  color:var(--ink)!important}
+html.atlas .roadmap-gain b,html.atlas .roadmap-finish b{color:var(--mut2)!important;
+  font:500 9px/1 var(--sans)!important;letter-spacing:.2em!important}
+html.atlas .essential-counter{background:var(--sf2)!important;border:0!important;
+  border-left:2px solid var(--ln)!important;box-shadow:none!important}
+html.atlas #learning h3,html.atlas #learning h4,html.atlas #case-content h3,html.atlas #case-content h4{
+  color:var(--ink)!important}
+html.atlas #learning b,html.atlas #learning strong{color:var(--ink)}
+html.atlas #learning p,html.atlas #learning li{font-size:12.5px;line-height:1.75;color:var(--ink)}
+html.atlas .structure-board{filter:none}
+html.atlas .atlas-step{border-top:1px solid var(--ln2)!important;padding:12px 0}
+html.atlas .atlas-step>summary{font:600 11px/1 var(--sans)!important;letter-spacing:.14em!important;color:var(--mut)!important}
+
+/* 보드 칸을 고정폭으로 — 남는 폭은 설명 패널에 준다 */
+html.atlas .workspace{grid-template-columns:568px minmax(0,1fr)!important}
+@media (max-width:1100px){html.atlas .workspace{grid-template-columns:minmax(0,1fr)!important}}
+/* 남은 테마 잔상 정리 */
+html.atlas .roadmap-card>p.roadmap-gain:first-of-type{background:none!important;border:0!important;padding:0!important}
+html.atlas .roadmap-steps li>span:first-child{background:var(--ac2)!important;color:var(--ac)!important;
+  border:0!important;font:500 10px/1 var(--sans)!important}
+html.atlas .roadmap-steps li>p{margin:0!important}
+html.atlas .roadmap-gain{background:var(--sf)!important;border:1px solid var(--ln2)!important}
+
+/* ── 오프닝 선택 화면 ───────────────────────────────── */
+html.atlas #carousel-category{font:500 9.5px/1 var(--sans)!important;letter-spacing:.34em!important;
+  color:var(--ac)!important;text-transform:uppercase}
+html.atlas #carousel-title{font-family:var(--disp)!important;font-weight:400!important;
+  font-size:clamp(28px,3.6vw,44px)!important;letter-spacing:-.012em!important;color:var(--ink)!important;
+  margin-top:14px!important}
+html.atlas #carousel-title .opening-side{font-family:var(--sans)!important;font-size:.32em!important;
+  font-weight:400!important;letter-spacing:.28em!important;color:var(--mut)!important;
+  vertical-align:baseline!important;margin-left:.6em}
+html.atlas .preview-frame{background:#3A3225!important;box-shadow:none!important;padding:14px!important}
+html.atlas .carousel-card{box-shadow:none!important;background:none!important}
+html.atlas .carousel-arrow{background:none!important;border:1px solid var(--ln)!important;
+  color:var(--mut)!important;box-shadow:none!important;width:42px!important;height:42px!important}
+html.atlas .carousel-arrow:hover{border-color:var(--ac)!important;color:var(--ac)!important}
+html.atlas #carousel-count{font:500 10.5px/1 var(--sans)!important;letter-spacing:.2em!important;
+  color:var(--mut2)!important}
+html.atlas #carousel-learn{background:var(--ac)!important;border:1px solid var(--ac)!important;color:#fff!important;
+  font:600 12px/1 var(--sans)!important;letter-spacing:.2em!important;padding:17px 34px!important;box-shadow:none!important}
+html.atlas .carousel-hint{font:400 10.5px/1 var(--sans)!important;letter-spacing:.1em!important;color:var(--mut2)!important}
+html.atlas .purpose-box>summary .fold-mark{color:var(--mut2)!important;font-weight:400!important}
+
+/* ── 남은 파란 잔재: 좌표 글자 · 토스트 ──────────────── */
+html.atlas .coordinate,html.atlas .mini-square small{color:#6B5B41!important}
+html.atlas .sq.dark-square .coordinate{color:#F1EADC!important}
+html.atlas #toast{background:#2A2219!important;color:#F6F2E8!important}
+html.atlas .structure-board{border-color:#3A3225!important}

@@ -5,7 +5,8 @@ import {lessons,position,pawnFacts,moves,moveReason} from '../dist/lessons.js';
 const distinct=new Set();let placements=0,notes=0;
 for(const g of guides){const l=lessons[g.id];assert(l,g.id);assert(l.summary&&l.preferences.length&&l.scope);for(const c of l.cases){let p=position(c.line);distinct.add(p.fen());placements++;for(const field of ['purpose','structure'])assert(c[field]?.length>20,g.id+' '+field);for(const field of ['ideas','pieces','targets','counters'])assert(c[field]?.length>=2,g.id+' '+field);assert(c.plans.length===2&&c.plans.every(a=>a.length===7&&a.every(Boolean)),g.id+' plans');for(let step=1;step<=moves(c.line).length;step++){const n=moveReason(c.line,step);assert(n.why&&n.threat&&n.ignore);notes++;}}}
 const facts=id=>pawnFacts(position(lessons[id].cases[0].line));
-assert.deepEqual(facts('vienna').white.doubled,['c']);
+assert.deepEqual(facts('vienna').white.doubled,[]);            // 비엔나 게임 기본선은 조용한 Bc4 — 더블폰 없음
+assert.deepEqual(facts('vienna-gambit').white.doubled,['c']);  // 갬빗선에서만 c더블폰
 assert.deepEqual(facts('nimzo').white.doubled,[]);
 assert.deepEqual(facts('french-winawer').white.doubled,['c']);
 assert.deepEqual(facts('rossolimo').black.doubled,['c']);
