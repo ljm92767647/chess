@@ -352,3 +352,10 @@ html.atlas .carousel-header{height:auto!important;min-height:0!important;
   padding-bottom:16px!important;justify-content:flex-start!important}
 html.atlas #carousel-category{text-transform:none!important}
 
+/* Mobile: five directions on one compact row, matching the purpose row. */
+@media(max-width:700px){
+ html.atlas .purpose-box>summary .path-label{display:none!important}
+ html.atlas .purpose-box>summary .purpose-paths{grid-column:1/-1;grid-row:3;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ html.atlas .purpose-paths .purpose-chip{padding:5px 1px!important;min-height:23px;font-size:clamp(7.2px,2.1vw,9px)!important;line-height:1.15!important;letter-spacing:-.04em!important;gap:0}
+ html.atlas .purpose-paths .chip-short{white-space:nowrap}
+}

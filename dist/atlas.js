@@ -251,8 +251,7 @@ function research(){
   const lab = body.querySelector('.research-input label');
   if (lab && !/^1 ·/.test(lab.textContent)) lab.textContent = '1 · ' + lab.textContent;
   pack(['.research-timeline', '.move-insight'], '2 · 지금 수의 의도와 기록', false);
-  pack(['.position-checks', '#calculate', '#analysis-output', '.research-actions',
-        'details.compact-detail'], '3 · 깊이 보기 — 엔진 계산과 기보', false);
+  pack(['.position-checks', 'details.compact-detail'], '추가 확인 · 점검과 기보', false);
 }
 
 /* 전략 탭: '이 구조에서 할 일' 전체를 패널 안으로 옮겨 탭 하나로 만든다 */
