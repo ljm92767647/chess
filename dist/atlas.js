@@ -5,6 +5,8 @@
 import {guides} from './catalog.js';
 import {lessons} from './lessons.js';
 import {profile, purposes, directions} from './purposes.js';
+import {annotations} from './move-reasons.js';
+import {moves, pawnFacts, position} from './lessons.js';
 
 document.documentElement.classList.add('atlas');
 
@@ -38,7 +40,10 @@ document.documentElement.classList.add('atlas');
 /* ---------- 2. 좌상단 로고는 항상 오프닝 선택 화면으로 ---------- */
 (function brand(){
   const a = document.querySelector('header .brand');
-  if (a) a.setAttribute('href', '#home');
+  if (!a) return;
+  a.setAttribute('href', '#home');
+  const span = a.querySelector('span:not(.logo)');
+  if (span) span.innerHTML = 'OPENING <b>ATLAS</b><small>체스 오프닝 라이브러리</small>';
 })();
 
 /* ---------- 3. 공통 도구 ---------- */
@@ -153,6 +158,7 @@ function tidy(){
   /* '대표' 반복 정리 + 긴 명령형 제목 정리 */
   const WORDS = [
     ['배치 후, 이렇게 플레이하세요', '이 구조에서 할 일'],
+    ['오프닝 연구실', ''],
     ['대표 구조 선택', '구조 고르기'],
     ['현재 대표 수순의 구조', '기본 수순의 구조'],
     ['선택한 대표 배치 기준', '고른 구조 기준'],
@@ -343,13 +349,14 @@ const pick = {focus: new Set(), path: new Set()};
 function homeFilter(){
   const banner = document.getElementById('purpose-banner');
   const list = document.getElementById('library-results');
-  if (!banner || !list) return;
+  if (!banner || (!list && !document.querySelector('.opening-carousel'))) return;
 
   if (!banner.dataset.atlasFilter){
     banner.dataset.atlasFilter = '1';
     banner.addEventListener('click', e => {
       const chip = e.target.closest('.purpose-chip');
-      if (!chip || currentGuide() || !document.getElementById('library-results')) return;
+      if (!chip || currentGuide()) return;
+      if (!document.getElementById('library-results') && !document.querySelector('.opening-carousel')) return;
       e.preventDefault(); e.stopPropagation();
       const kind = chip.dataset.focus ? 'focus' : chip.dataset.path ? 'path' : null;
       if (!kind) return;
@@ -358,7 +365,7 @@ function homeFilter(){
       apply();
     }, true);
   }
-  if (!list.dataset.atlasWatch){
+  if (list && !list.dataset.atlasWatch){
     list.dataset.atlasWatch = '1';
     new MutationObserver(() => apply()).observe(list, {childList: true});
   }
@@ -367,16 +374,9 @@ function homeFilter(){
   function apply(){
     const banner = document.getElementById('purpose-banner');
     const list = document.getElementById('library-results');
-    if (!banner || !list || currentGuide()) return;
-
-    banner.querySelectorAll('.purpose-chip').forEach(c => {
-      const kind = c.dataset.focus ? 'focus' : c.dataset.path ? 'path' : null;
-      const on = !!kind && pick[kind].has(c.dataset[kind]);
-      c.classList.toggle('lit', on);
-      c.setAttribute('role', 'button');
-      c.setAttribute('tabindex', '0');
-      c.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+    if (!banner || currentGuide()) return;
+    chipState(banner);
+    if (!list){ reel(); return; }
 
     let shown = 0;
     list.querySelectorAll('.card').forEach(card => {
@@ -429,6 +429,170 @@ function homeFilter(){
   }
 }
 
+function chipState(banner){
+  banner.querySelectorAll('.purpose-chip').forEach(c => {
+    const kind = c.dataset.focus ? 'focus' : c.dataset.path ? 'path' : null;
+    const on = !!kind && pick[kind].has(c.dataset[kind]);
+    c.classList.toggle('lit', on);
+    c.setAttribute('role', 'button');
+    c.setAttribute('tabindex', '0');
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function hit(g){
+  const pr = profile(g);
+  if (pick.focus.size && ![...pick.focus].some(f => pr.focus.includes(f))) return false;
+  if (pick.path.size && ![...pick.path].some(f => pr.paths.includes(f))) return false;
+  return true;
+}
+
+/* ---------- 9b. 캐러셀도 같은 필터를 따른다 ---------- */
+let lastDir = 1, reeling = false;
+/* 화살표를 가로채지 않고, 이동이 끝난 뒤 조건에 안 맞으면 같은 방향으로 더 보낸다 */
+function settle(){
+  if (reeling) return;
+  const card = document.getElementById('carousel-open');
+  if (!card || !(pick.focus.size + pick.path.size)) return;
+  const id = (card.getAttribute('href') || '').split('/')[1];
+  const i = guides.findIndex(g => g.id === id);
+  if (i < 0 || hit(guides[i])) return;
+  const n = guides.length, d = lastDir < 0 ? -1 : 1;
+  let j = i, step = 0;
+  do { j = (j + d + n) % n; step++; } while (!hit(guides[j]) && step < n);
+  if (!hit(guides[j])) return;
+  const count = d < 0 ? ((i - j + n) % n) : ((j - i + n) % n);
+  const btn = document.querySelector(d < 0 ? '.prev-opening' : '.next-opening');
+  if (!btn || !count) return;
+  reeling = true;
+  for (let k = 0; k < count; k++) btn.click();
+  reeling = false;
+}
+function reel(){
+  const sec = document.querySelector('.opening-carousel');
+  if (!sec) return;
+  if (!sec.dataset.atlasReel){
+    sec.dataset.atlasReel = '1';
+    sec.addEventListener('click', e => {
+      if (reeling) return;
+      if (e.target.closest('.prev-opening')) lastDir = -1;
+      else if (e.target.closest('.next-opening')) lastDir = 1;
+    }, true);
+  }
+  const on = pick.focus.size + pick.path.size;
+  let bar = sec.querySelector('.atlas-cfilter');
+  if (!on){ bar?.remove(); return; }
+  if (!bar){
+    bar = document.createElement('div');
+    bar.className = 'atlas-cfilter';
+    sec.prepend(bar);
+    bar.addEventListener('click', e => {
+      const x = e.target.closest('[data-drop]');
+      if (!x) return;
+      const [kind, id] = x.dataset.drop.split(':');
+      pick[kind].delete(id);
+      const banner = document.getElementById('purpose-banner');
+      if (banner) chipState(banner);
+      lastDir = 1; reel();
+    });
+  }
+  const n = guides.filter(hit).length;
+  const tags = [...pick.focus].map(i => ['focus', i, PURPOSE[i]])
+    .concat([...pick.path].map(i => ['path', i, DIR[i]]));
+  const html = '<span class="atlas-cfilter-n">필터 ' + on + '</span>' +
+    tags.map(([k, i, t]) => `<button type="button" data-drop="${k}:${i}">${esc(t)} <i>×</i></button>`).join('') +
+    `<span class="atlas-cfilter-c">${guides.length}개 중 ${n}개</span>`;
+  if (bar.dataset.sig !== html){ bar.dataset.sig = html; bar.innerHTML = html; }
+  settle();
+}
+
+/* ---------- 10. 선택 화면 제목: 영문 주제목 + 한글 부제 ---------- */
+const SIDE_EN = {'백': 'WHITE', '흑': 'BLACK'};
+function carousel(){
+  const h1 = document.getElementById('carousel-title');
+  const cat = document.getElementById('carousel-category');
+  const open = document.getElementById('carousel-open');
+  if (!h1 || !cat || !open) return;
+  const id = (open.getAttribute('href') || '').split('/')[1];
+  const g = guides.find(x => x.id === id);
+  if (!g || h1.dataset.atlasId === id) return;
+  h1.dataset.atlasId = id;
+
+  const [sideKo, firstMove] = (g.category || '').split(/\s*·\s*/);
+  cat.textContent = [(SIDE_EN[sideKo] || sideKo || '').toUpperCase(), firstMove].filter(Boolean).join(' · ');
+  h1.textContent = g.en || g.name;
+  h1.classList.add('atlas-en');
+  let ko = h1.nextElementSibling;
+  if (!ko || !ko.classList.contains('atlas-ko')){
+    ko = document.createElement('p');
+    ko.className = 'atlas-ko';
+    h1.after(ko);
+  }
+  ko.textContent = [g.name, sideKo].filter(Boolean).join(' · ');
+}
+
+/* ---------- 11. 흔한 실수 ---------- */
+function misses(g){
+  const host = document.querySelector('#main .essential-caution');
+  if (!host || document.querySelector('.atlas-miss')) return;
+  const seq = moves(g.line);
+  const all = [];
+  for (let n = 1; n <= seq.length; n++){
+    const a = annotations.find(x => x.line.length === n && x.line.every((v, i) => v === seq[i]));
+    if (a && a.ignore && !/둘 수 없습니다|달려 있습니다|달렸습니다/.test(a.ignore)){
+      const no = Math.ceil(n / 2) + (n % 2 ? '.' : '...');
+      all.push([no + ' ' + seq[n - 1], a.ignore]);
+    }
+  }
+  /* 첫 한두 수는 어느 오프닝에나 같으므로 깊은 쪽 두 개를 쓴다 */
+  const found = all.slice(-2);
+  if (!found.length) return;
+  const el = document.createElement('div');
+  el.className = 'atlas-miss';
+  el.innerHTML = '<u>여기서 놓치기 쉬운 것</u>' +
+    found.map(([mv, t]) => `<div><b>${esc(mv)}</b><p>${esc(t)}</p></div>`).join('');
+  host.after(el);
+}
+
+/* ---------- 12. 전략 탭: 백/흑 관점 전환 ---------- */
+function sides(g){
+  const learn = document.getElementById('learning');
+  if (!learn || learn.querySelector('.atlas-side')) return;
+  if (!g.white && !g.black) return;
+  const host = learn.querySelector('#case-content');
+  if (!host) return;
+  const el = document.createElement('div');
+  el.className = 'atlas-side';
+  el.innerHTML =
+    '<div class="atlas-switch" role="group" aria-label="관점 선택">' +
+      '<button type="button" data-side="w">백으로 둘 때</button>' +
+      '<button type="button" data-side="b">흑으로 둘 때</button>' +
+    '</div><p></p>';
+  const text = el.querySelector('p');
+  const show = side => {
+    el.querySelectorAll('button').forEach(b => {
+      const on = b.dataset.side === side;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    text.textContent = (side === 'w' ? g.white : g.black) || '기록된 계획이 없습니다.';
+  };
+  el.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => show(b.dataset.side)));
+  show(profile(g).side);
+  host.prepend(el);
+}
+
+/* ---------- 13. 용어 정의는 ? 하나로 ---------- */
+function glossary(){
+  const box = document.querySelector('#purpose-banner .purpose-box');
+  if (!box || box.dataset.atlasGloss) return;
+  box.dataset.atlasGloss = '1';
+  const mark = box.querySelector('.fold-mark');
+  if (mark) mark.textContent = '?';
+  const sum = box.querySelector('summary');
+  if (sum) sum.title = '목적·방향 용어 설명 보기';
+}
+
 function paint(){
   if (painting) return;
   painting = true;
@@ -436,10 +600,10 @@ function paint(){
     const g = currentGuide();
     document.documentElement.classList.toggle('atlas-detail', !!g);
     if (g && document.querySelector('#main .title-row')){
-      meta(g); strategyTab(); facts(g); terms(); next(g);
+      meta(g); strategyTab(); facts(g); terms(); next(g); misses(g); sides(g);
     }
     tidy(); layout();
-    why(); research(); homeFilter();
+    why(); research(); homeFilter(); carousel(); glossary();
   } catch (e) { /* 렌더 도중 호출돼도 화면을 막지 않는다 */ }
   painting = false;
 }

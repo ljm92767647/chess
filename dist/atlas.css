@@ -312,3 +312,64 @@ html.atlas .atlas-reset{display:inline-flex;align-items:center;gap:6px;margin:-6
 html.atlas .atlas-reset i{font-style:normal;color:var(--ac)!important;font-weight:600}
 html.atlas .atlas-reset:hover{color:var(--ac)!important;border-color:var(--ac)!important}
 html.atlas .atlas-none{margin-top:4px}
+
+/* ── 브랜드: 영문 주제목 ──────────────────────────── */
+html.atlas .brand span:not(.logo){font-family:var(--disp)!important}
+html.atlas .brand span b{font-family:var(--disp)!important;font-weight:400!important;
+  font-size:17px!important;letter-spacing:.17em!important;color:var(--ink)!important}
+html.atlas .brand span{font-size:17px;letter-spacing:.17em;color:var(--ink)}
+html.atlas .brand span small{font-family:var(--sans)!important;font-size:8px!important;
+  letter-spacing:.22em!important;color:var(--mut2)!important;margin-top:5px!important}
+
+/* ── 선택 화면 제목: 영문 주제목 + 한글 부제 ─────────── */
+html.atlas #carousel-category{font:500 10.5px/1 var(--sans)!important;letter-spacing:.3em!important;
+  color:var(--ac)!important;text-transform:uppercase;margin:0 0 14px!important;text-align:center}
+html.atlas h1.atlas-en{font-family:var(--disp)!important;font-weight:400!important;
+  font-size:clamp(34px,4.4vw,52px)!important;letter-spacing:-.005em!important;
+  line-height:1.1!important;color:var(--ink)!important;text-align:center;margin:0!important}
+html.atlas .atlas-ko{font:400 12px/1.6 var(--sans)!important;letter-spacing:.18em!important;
+  color:var(--mut)!important;text-align:center;margin:12px 0 0!important}
+
+/* ── 흔한 실수 ─────────────────────────────────────── */
+html.atlas .atlas-miss{border-left:2px solid var(--ac);background:var(--sf2);
+  padding:14px 18px;margin:18px 0}
+html.atlas .atlas-miss u{display:block;text-decoration:none;font:600 10px/1 var(--sans);
+  letter-spacing:.2em;color:var(--ac);margin-bottom:10px}
+html.atlas .atlas-miss>div{display:grid;grid-template-columns:auto 1fr;gap:14px;
+  padding:8px 0;border-top:1px solid var(--ln2)}
+html.atlas .atlas-miss>div:first-of-type{border-top:0}
+html.atlas .atlas-miss b{font:600 12.5px/1.7 ui-monospace,monospace;color:var(--ink);white-space:nowrap}
+html.atlas .atlas-miss p{font:400 12.5px/1.7 var(--sans);color:var(--mut);margin:0}
+
+/* ── 전략 탭: 백/흑 관점 ───────────────────────────── */
+html.atlas .atlas-side{margin:0 0 20px}
+html.atlas .atlas-switch{display:inline-flex;border:1px solid var(--ln)}
+html.atlas .atlas-switch button{margin:0;padding:7px 15px;border:0!important;background:none!important;
+  font:500 11.5px/1 var(--sans);letter-spacing:.04em;color:var(--mut)!important;cursor:pointer}
+html.atlas .atlas-switch button+button{border-left:1px solid var(--ln)!important}
+html.atlas .atlas-switch button.on{background:var(--ink)!important;color:var(--pg)!important}
+html.atlas .atlas-side>p{font:400 13px/1.85 var(--sans);color:var(--ink);margin:12px 0 0}
+
+/* ── 용어 설명 접기 표시는 ? ────────────────────────── */
+html.atlas .fold-mark{font:400 13px/1 var(--sans)!important;color:var(--mut2)!important}
+html.atlas .purpose-box[open] .fold-mark{transform:none!important;color:var(--ac)!important}
+@media(max-width:860px){
+  html.atlas h1.atlas-en{font-size:30px!important}
+  html.atlas .atlas-miss>div{grid-template-columns:1fr;gap:4px}
+}
+html.atlas .carousel-header{height:auto!important;min-height:0!important;
+  padding-bottom:16px!important;justify-content:flex-start!important}
+html.atlas #carousel-category{text-transform:none!important}
+
+/* ── 캐러셀 필터 바 ─────────────────────────────────── */
+html.atlas .atlas-cfilter{display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  padding:0 0 18px;border-bottom:1px solid var(--ln2);margin:0 0 20px}
+html.atlas .atlas-cfilter-n{font:600 10px/1 var(--sans);letter-spacing:.2em;color:var(--mut2)}
+html.atlas .atlas-cfilter button{display:inline-flex;align-items:center;gap:8px;margin:0;
+  padding:6px 10px;font:500 11.5px/1.4 var(--sans);color:var(--ac)!important;
+  background:var(--ac2)!important;border:1px solid var(--ac)!important;cursor:pointer}
+html.atlas .atlas-cfilter button i{font-style:normal;font-size:13px;opacity:.75}
+html.atlas .atlas-cfilter button:hover i{opacity:1}
+html.atlas .atlas-cfilter-c{margin-left:auto;font:400 11px/1 var(--sans);
+  letter-spacing:.1em;color:var(--mut2)}
+@media(max-width:860px){html.atlas .atlas-cfilter-c{margin-left:0}}
