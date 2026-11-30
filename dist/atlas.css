@@ -359,3 +359,5 @@ html.atlas #carousel-category{text-transform:none!important}
  html.atlas .purpose-paths .purpose-chip{padding:5px 1px!important;min-height:23px;font-size:clamp(7.2px,2.1vw,9px)!important;line-height:1.15!important;letter-spacing:-.04em!important;gap:0}
  html.atlas .purpose-paths .chip-short{white-space:nowrap}
 }
+.search-buttons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}.search-buttons button{width:100%;min-width:0;white-space:nowrap;font-size:13px;padding:11px 5px}.candidate>div:first-child b{overflow-wrap:anywhere}.continuation-note{color:var(--blue);border-left:2px solid currentColor;padding-left:9px}
+@media(max-width:700px){.search-buttons{gap:6px}.search-buttons button{font-size:clamp(10px,3vw,12px);padding:10px 2px;letter-spacing:-.04em}}

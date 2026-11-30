@@ -1,3 +1,4 @@
+import {continuationAdvice} from './continuity.js?v=20261201-plan';
 import {collectResult,toCandidate} from './uci.js?v=20261020-compare2';
 const merit=x=>x.scoreKind==='mate'?(x.score>0?100000-x.score:-100000-x.score):Math.max(-99000,Math.min(99000,x.score));
 export function scoreText(x){if(!x||!(x.depth>0))return '평가 미확정';return x.scoreKind==='mate'?(x.score>0?`상대 메이트까지 ${x.score}수`:`내 메이트까지 ${-x.score}수`):`${x.score>=0?'+':''}${(x.score/100).toFixed(2)}`;}
@@ -33,6 +34,7 @@ export function assessedPlan(d,result,side,explain){
  if(d.turn&&d.turn!==side){pending.verdict='상대 차례 · 다음 응수 확인';pending.first='상대 수를 선택하거나 계산하세요. 내 수의 검증은 상대 응수 뒤 진행합니다.';}
  if(d.kind==='end')return {...d,checked:true};
  if(!result?.candidates?.length)return pending;
+ const ranked=continuationAdvice(d,result,side,explain);if(ranked)return ranked;
  const best=result.candidates[0],cmp=result.comparison||{status:'incomplete'},ownTurn=result.fen.split(' ')[1]===side;
  if(!ownTurn)return {...pending,checked:true,verdict:'상대 후보 계산 · 내 판단은 응수 뒤',because:`${best.san}는 상대 차례의 후보입니다. 내 다음 수를 확인한 계산이 아닙니다.`,first:'상대 수를 보드에 둔 뒤 내 차례에서 다시 계산하세요.',example:null};
  const next={...d,checked:true,pvSummary:best.pv.slice(0,4).join(' → '),example:best.san,first:`${best.san} 우선 검토. ${explain(best.san)}`,comparisonText:cmp.planSan?`원래 예시: ${cmp.planSan}`:'원래 계획에는 비교할 한 수가 정해져 있지 않습니다.'};

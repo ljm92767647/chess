@@ -135,3 +135,4 @@ assert(explainCandidate('7k/P7/8/8/8/8/8/K7 w - - 0 1','a8=Q+',italian,'w').text
 console.log(JSON.stringify({moveIntentChecks:explained,replyChecks:true}));
 fs.mkdirSync('outputs',{recursive:true});fs.writeFileSync('outputs/learning-validation.json',JSON.stringify({kept:guides.length,excluded:removed.length,uciAndPolicyChecks:true,researchNavigationAndDecisionChecks:true,moveIntentChecks:explained,replyChecks:true,failures:[]},null,2));
 console.log(JSON.stringify({kept:guides.length,excluded:removed.length,uciAndPolicyChecks:true,researchNavigationAndDecisionChecks:true,moveIntentChecks:explained,replyChecks:true,failures:[]},null,2));
+await import('./continuity-checks.mjs');
