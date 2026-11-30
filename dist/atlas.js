@@ -248,9 +248,6 @@ function research(){
     nodes[0].before(d);
     nodes.forEach(n => d.append(n));
   };
-  const lab = body.querySelector('.research-input label');
-  if (lab && !/^1 ·/.test(lab.textContent)) lab.textContent = '1 · ' + lab.textContent;
-  pack(['.research-timeline', '.move-insight'], '2 · 지금 수의 의도와 기록', false);
   pack(['.position-checks', 'details.compact-detail'], '추가 확인 · 점검과 기보', false);
 }
 
