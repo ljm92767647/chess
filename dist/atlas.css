@@ -394,3 +394,22 @@ html.atlas .purpose-box .fold-mark{font-size:21px!important;transform:none!impor
  html.atlas #opening-filters .side-options span{min-height:40px}
  html.atlas .filter-options label{min-height:40px}
 }
+
+/* Draw icons independently of text baselines, centered in their controls. */
+html.atlas header #menu,html.atlas #menu-close{display:grid;place-items:center;padding:0;line-height:1}
+html.atlas #menu svg,html.atlas #menu-close svg{display:block;width:22px;height:22px;margin:0}
+html.atlas .purpose-box>summary .fold-mark{display:grid;place-items:center;align-self:stretch;justify-self:stretch;width:100%;height:100%;font-size:0!important}
+html.atlas .fold-mark svg{display:block;width:28px;height:28px}
+html.atlas .purpose-box[open] .fold-mark svg{transform:rotate(180deg)}
+@media(min-width:701px){
+ html.atlas .purpose-box>summary{grid-template-columns:112px minmax(0,1fr) 32px}
+ html.atlas .purpose-box>summary .fold-mark{grid-row:1/3}
+}
+@media(min-width:701px) and (max-width:1000px){
+ html.atlas .purpose-box>summary{grid-template-columns:98px minmax(0,1fr) 32px}
+}
+@media(max-width:700px){
+ html.atlas .purpose-box>summary{position:relative;grid-template-rows:21px auto auto}
+ html.atlas .purpose-box>summary .fold-mark{position:absolute;right:0;top:0;width:30px;height:37px;grid-column:auto;grid-row:auto}
+ html.atlas .fold-mark svg{width:22px;height:22px}
+}
