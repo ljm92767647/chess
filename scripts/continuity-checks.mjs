@@ -15,3 +15,11 @@ const opponent=rankContinuations({fen:c.fen(),depth:14,candidates:[engine,plan]}
 const proposals=planSearchMoves(c.fen(),ctx,'c3');assert(proposals.includes('c3'));assert(proposals.includes('O-O'));assert(SEARCH_MODES.deep.mainMs>SEARCH_MODES.fast.mainMs);assert(SEARCH_MODES.deep.planMs>SEARCH_MODES.fast.planMs);
 for(const result of [normal,prep,newPlan,opponent])for(const x of result.candidates){const b=new Chess(c.fen());for(const san of x.pv)b.move(san);}
 console.log(JSON.stringify({continuityChecks:'passed',proposals,engine:normal.candidates[0].san,plan:normal.candidates[1].san,prepare:prep.continuation.status,fallback:newPlan.continuation.status}));
+// Black's response search must remain tied to Black after White's move.
+for(const [id,reply,pv] of [['caro','c6',['c6','d4','d5']],['french','e6',['e6','d4','d5']],['sicilian','c5',['c5','Nf3','d6']]]){
+ const board=new Chess();board.move('e4');const lesson=lessons[id].cases[0];const black=planContext(lesson.line,'b',1,lesson.plans[1][6],lesson.plans[1][2]);
+ const probe=new Chess(board.fen());for(const move of pv)probe.move(move);
+ const result=rankContinuations({fen:board.fen(),depth:14,candidates:[{san:reply,pv,score:20,scoreKind:'cp',depth:14}]},black);
+ assert.notEqual(result.continuation.status,'opponent',id+' must search Black response');assert.equal(result.continuation.goal,lesson.plans[1][6]);assert(planSearchMoves(board.fen(),black,reply).includes(reply));
+}
+console.log('Black response perspective checks passed for Caro-Kann, French, Sicilian.');
