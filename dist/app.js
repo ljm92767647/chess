@@ -1,14 +1,14 @@
 import {openingRoadmap} from './roadmap.js';
 import {planContext} from './continuity.js?v=20261201-plan2';
-import {mountHome} from './home.js?v=20261020-thin1';
+import {mountHome} from './home.js?v=20261202-filters';
 import {assessedPlan,scoreText} from './plan-analysis.js?v=20261201-plan2';
 import {choosePlan} from './plan-choice.js?v=20261020-thin1';
 import {Chess} from './chess.js';
 import {sources} from './guides.js';
 import {guides,removed,ratingPolicy} from './catalog.js';
 import {lessons,moveReason} from './lessons.js';
-import {mountPurpose,profile} from './purposes.js?v=20261020-thin1';
-import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261020-thin1';
+import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-filters';
+import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-filters';
 import {moveInsight,responseAdvice} from './intent.js?v=20261020-thin1';
 import {ResearchLine} from './research.js';
 import {checklist,transition,explainCandidate} from './coach.js?v=20261020-thin1';
@@ -28,13 +28,18 @@ function persist(){try{localStorage.setItem('atlas-saved',JSON.stringify(saved))
 function stop(){clearInterval(timer);timer=null;}
 function cancelAnalysis(){request++;worker?.terminate();worker=null;analysisResult=null;}
 if(read('atlas-dark',false))document.body.classList.add('dark');
-$('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('atlas-dark',JSON.stringify(document.body.classList.contains('dark')))}catch{}};
 $('#menu').onclick=()=>setMenu(!$('#sidebar').classList.contains('open'));
 $('#menu-close').onclick=()=>setMenu(false);$('#menu-backdrop').onclick=()=>setMenu(false);
 $('#sidebar').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false,false);});
-document.addEventListener('keydown',e=>{if(!$('#sidebar').classList.contains('open'))return;if(e.key==='Escape'){e.preventDefault();setMenu(false);}if(e.key==='Tab'){const items=[...$('#sidebar').querySelectorAll('a,button,input')].filter(x=>!x.disabled&&x.getClientRects().length),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+document.addEventListener('keydown',e=>{if(!$('#sidebar').classList.contains('open'))return;if(e.key==='Escape'){e.preventDefault();setMenu(false);}if(e.key==='Tab'){const items=[...$('#sidebar').querySelectorAll('a,button,input,summary')].filter(x=>!x.disabled&&x.getClientRects().length),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 function matches(g,q){return [g.name,g.en,g.category,g.line].join(' ').toLowerCase().includes(q.toLowerCase());}
-function sidebar(){const gs=guides.filter(g=>matches(g,$('#search').value));$('#guide-count').textContent=guides.length;$('#side-list').innerHTML=cats.filter(c=>gs.some(g=>g.category===c)).map(c=>`<div class="group-title">${esc(c)}</div>${gs.filter(g=>g.category===c).map(g=>`<a class="side-link ${active?.id===g.id?'selected':''}" href="#opening/${g.id}" ${active?.id===g.id?'aria-current="page"':''}>${esc(g.name)}<small>${done.includes(g.id)?'✓':''}</small></a>`).join('')}`).join('')||'<p class="small muted">일치하는 오프닝이 없습니다.</p>';}
+
+const filterForm=$('#opening-filters');
+filterForm.innerHTML=`<fieldset class="side-filter"><legend>진영</legend><div class="side-options">${[['all','전체'],['w','백'],['b','흑']].map(([id,label])=>`<label><input type="radio" name="side" value="${id}" ${id==='all'?'checked':''}><span>${label}</span></label>`).join('')}</div></fieldset><details class="explore-filters"><summary>목적 · 플레이 방향 <span id="filter-count"></span></summary>${[['focus','목적',purposes],['path','플레이 방향',directions]].map(([name,label,items])=>`<fieldset class="filter-group"><legend>${label}</legend><div class="filter-options">${items.map(([id,title])=>`<label><input type="checkbox" name="${name}" value="${id}"><span>${esc(title)}</span></label>`).join('')}</div></fieldset>`).join('')}<p class="filter-note">각 항목은 여러 개 선택할 수 있습니다.</p></details><button type="reset" class="filter-reset" hidden>필터 초기화</button>`;
+function sidebar(){const data=new FormData(filterForm),side=data.get('side'),focus=data.getAll('focus'),paths=data.getAll('path'),gs=guides.filter(g=>{const p=profile(g);return matches(g,$('#search').value)&&(side==='all'||p.side===side)&&(!focus.length||focus.some(id=>p.focus.includes(id)))&&(!paths.length||paths.some(id=>p.paths.includes(id)));});const count=focus.length+paths.length+(side==='all'?0:1);$('#filter-count').textContent=focus.length+paths.length?`(${focus.length+paths.length})`:'';filterForm.querySelector('.filter-reset').hidden=!count&&!$('#search').value;$('#guide-count').textContent=`${gs.length} / ${guides.length}`;
+$('#side-list').innerHTML=cats.filter(c=>gs.some(g=>g.category===c)).map(c=>`<div class="group-title">${esc(c)}</div>${gs.filter(g=>g.category===c).map(g=>`<a class="side-link ${active?.id===g.id?'selected':''}" href="#opening/${g.id}" ${active?.id===g.id?'aria-current="page"':''}>${esc(g.name)}<small>${done.includes(g.id)?'✓':''}</small></a>`).join('')}`).join('')||'<p class="small muted">일치하는 오프닝이 없습니다.</p>';}
+filterForm.onchange=sidebar;
+filterForm.onreset=()=>{$('#search').value='';queueMicrotask(sidebar);};
 $('#search').oninput=sidebar;
 $('#search').onkeydown=e=>{if(e.key==='Enter'){setMenu(false);location.hash='library';library($('#search').value);}};
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key==='/'){e.preventDefault();setMenu(true);$('#search').focus();}if(!document.body.classList.contains('menu-open')&&active&&['line','free'].includes(mode)&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const delta=e.key==='ArrowRight'?1:-1;if(mode==='line')go(step+delta);else seekResearch(study.cursor+delta);}});

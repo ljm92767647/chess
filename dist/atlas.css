@@ -361,3 +361,36 @@ html.atlas #carousel-category{text-transform:none!important}
 }
 .search-buttons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}.search-buttons button{width:100%;min-width:0;white-space:nowrap;font-size:13px;padding:11px 5px}.candidate>div:first-child b{overflow-wrap:anywhere}.continuation-note{color:var(--blue);border-left:2px solid currentColor;padding-left:9px}
 @media(max-width:700px){.search-buttons{gap:6px}.search-buttons button{font-size:clamp(10px,3vw,12px);padding:10px 2px;letter-spacing:-.04em}}
+
+/* Opening filters live only in the navigation drawer. */
+html.atlas #opening-filters{margin:12px 0 16px}
+html.atlas #opening-filters fieldset{min-width:0;padding:0;border:0;margin:0}
+html.atlas #opening-filters legend{padding:0;margin-bottom:8px;color:var(--mut);font:600 13px/1.4 var(--sans)}
+html.atlas .side-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+html.atlas .side-options label{position:relative;cursor:pointer}
+html.atlas .side-options input{position:absolute;opacity:0;width:1px;height:1px}
+html.atlas .side-options span{display:flex;align-items:center;justify-content:center;min-height:38px;border:1px solid var(--ln);border-radius:6px;font:500 14px/1.3 var(--sans);color:var(--mut)}
+html.atlas .side-options input:checked+span{border-color:var(--ac);background:var(--ac2);color:var(--ac)}
+html.atlas .side-options input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+html.atlas .explore-filters{margin-top:12px;padding:0;border:1px solid var(--ln);border-radius:7px;background:transparent}
+html.atlas .explore-filters>summary{padding:13px 10px;font:600 13px/1.4 var(--sans)!important;letter-spacing:0!important;cursor:pointer}
+html.atlas #opening-filters .filter-group{padding:0 10px;margin:6px 0 13px}
+html.atlas .filter-options{display:grid;gap:3px}
+html.atlas .filter-options label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;color:var(--mut);font:400 13px/1.5 var(--sans)}
+html.atlas .filter-options input{width:16px;height:16px;flex:none;margin:0;accent-color:var(--ac)}
+html.atlas .filter-options label:has(input:checked){color:var(--ac);font-weight:600}
+html.atlas .filter-note{margin:0 10px 12px;color:var(--mut2);font:400 12px/1.5 var(--sans)}
+html.atlas .filter-reset{margin-top:9px;padding:7px 10px;border:1px solid var(--ln);color:var(--mut);background:transparent;font:500 12px/1.5 var(--sans)}
+html.atlas .filter-reset[hidden]{display:none!important}
+html.atlas .purpose-title-mobile{display:none}
+html.atlas .purpose-box .fold-mark{font-size:21px!important;transform:none!important}
+@media(min-width:701px){
+ html.atlas .purpose-box .purpose-heading,html.atlas .purpose-box .path-label{justify-self:stretch;text-align:center;padding:0;margin:0}
+ html.atlas .purpose-box .purpose-heading strong,html.atlas .purpose-box .path-label{display:block;font:700 11px/1.4 var(--sans)!important;letter-spacing:.1em!important;color:var(--mut)!important}
+}
+@media(max-width:700px){
+ html.atlas .purpose-title-desktop{display:none}
+ html.atlas .purpose-title-mobile{display:inline}
+ html.atlas #opening-filters .side-options span{min-height:40px}
+ html.atlas .filter-options label{min-height:40px}
+}

@@ -424,10 +424,8 @@ function glossary(){
   const box = document.querySelector('#purpose-banner .purpose-box');
   if (!box || box.dataset.atlasGloss) return;
   box.dataset.atlasGloss = '1';
-  const mark = box.querySelector('.fold-mark');
-  if (mark) mark.textContent = '?';
   const sum = box.querySelector('summary');
-  if (sum) sum.title = '목적·방향 용어 설명 보기';
+  if (sum) sum.title = box.open ? '목적·방향 접기' : '목적·방향 펼치기';
 }
 
 function paint(){
