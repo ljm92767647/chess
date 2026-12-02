@@ -1,25 +1,54 @@
 import assert from 'node:assert/strict';
 import {Chess} from '../dist/chess.js';
+import {guides} from '../dist/catalog.js';
 import {lessons} from '../dist/lessons.js';
+import {repertoire} from '../dist/study-lines.js';
+import {planObjective} from '../dist/plan-objectives.js';
 import {planContext,rankContinuations,planSearchMoves,SEARCH_MODES} from '../dist/continuity.js';
-const c=new Chess();for(const san of ['e4','e5','Nf3','Nc6','Bc4','h6'])c.move(san);
-const ctx=planContext(lessons.italian.cases[0].line,'w',6,'d4 준비','d4를 기물로 준비');
-const candidate=(pv,score)=>{const b=new Chess(c.fen());for(const san of pv)b.move(san);return {san:pv[0],pv,score,scoreKind:'cp',depth:14};};
-const engine=candidate(['a3','Nf6','d3','d6'],80),plan=candidate(['c3','Nf6','d3','d6','O-O','Be7'],60),castle=candidate(['O-O','Nf6','d3','d6','c3','Be7'],55);
-const rank=(candidates,extra={})=>rankContinuations({fen:c.fen(),depth:14,candidates,...extra},ctx);
-const normal=rank([engine,plan,castle]);assert.equal(normal.candidates[0].san,'a3');assert.equal(normal.planCandidates[0].san,'c3');assert.equal(normal.continuation.status,'maintain');
-const prep=rank([castle]);assert.equal(prep.continuation.status,'prepare');assert.equal(prep.planCandidates[0].san,'O-O');
-const forced=candidate(['Ke2','Nf6'],80),newPlan=rank([forced,{...plan,score:-80}]);assert.equal(newPlan.continuation.status,'new');assert.equal(newPlan.planCandidates.length,0);
-assert.equal(rank([engine,plan],{depth:5}).continuation.status,'pending');assert.equal(rank([engine,plan],{comparisonIncomplete:true}).continuation.status,'pending');
-const opponent=rankContinuations({fen:c.fen(),depth:14,candidates:[engine,plan]}, {...ctx,side:'b'});assert.equal(opponent.continuation.status,'opponent');assert.equal(opponent.planCandidates.length,0);
-const proposals=planSearchMoves(c.fen(),ctx,'c3');assert(proposals.includes('c3'));assert(proposals.includes('O-O'));assert(SEARCH_MODES.deep.mainMs>SEARCH_MODES.fast.mainMs);assert(SEARCH_MODES.deep.planMs>SEARCH_MODES.fast.planMs);
-for(const result of [normal,prep,newPlan,opponent])for(const x of result.candidates){const b=new Chess(c.fen());for(const san of x.pv)b.move(san);}
-console.log(JSON.stringify({continuityChecks:'passed',proposals,engine:normal.candidates[0].san,plan:normal.planCandidates[0].san,prepare:prep.continuation.status,fallback:newPlan.continuation.status}));
-// Black's response search must remain tied to Black after White's move.
-for(const [id,reply,pv] of [['caro','c6',['c6','d4','d5']],['french','e6',['e6','d4','d5']],['sicilian','c5',['c5','Nf3','d6']]]){
- const board=new Chess();board.move('e4');const lesson=lessons[id].cases[0];const black=planContext(lesson.line,'b',1,lesson.plans[1][6],lesson.plans[1][2]);
- const probe=new Chess(board.fen());for(const move of pv)probe.move(move);
- const result=rankContinuations({fen:board.fen(),depth:14,candidates:[{san:reply,pv,score:20,scoreKind:'cp',depth:14}]},black);
- assert.notEqual(result.continuation.status,'opponent',id+' must search Black response');assert.equal(result.continuation.goal,lesson.plans[1][6]);assert(planSearchMoves(board.fen(),black,reply).includes(reply));
+
+const replay=notation=>{
+ const board=new Chess();
+ notation.split(' ').filter(Boolean).forEach(move=>board.move(move));
+ return board;
+};
+const context=(study,side)=>{
+ const plan=study.plans[side==='w'?0:1];
+ return planContext(study.line,side,planObjective(side,plan),{goal:plan[6]},study.label);
+};
+const advance=lessons.french.cases.find(study=>study.label.startsWith('어드밴스'));
+const exchange=lessons.french.cases.find(study=>study.label.startsWith('익스체인지'));
+const ctx=context(advance,'b');
+const advanced=replay('e4 e6 d4 d5 e5');
+const exchanged=replay('e4 e6 d4 d5 e5 c5 dxc5 Bxc5 Nf3 Nc6 Be2 f6 exf6 Nxf6 O-O O-O Nc3');
+const candidate=(line,score=10)=>({san:line[0],pv:line,score,scoreKind:'cp',depth:14});
+const rank=(board,candidates,active=ctx,extra={})=>rankContinuations({fen:board.fen(),depth:14,candidates,...extra},active);
+
+const direct=candidate(['c5','c3']);
+const delayed=candidate(['Bd7','Nf3','c5','c3']);
+const neutral=candidate(['Nc6','Nf3']);
+assert.equal(rank(advanced,[direct]).continuation.status,'maintain');
+assert.equal(rank(advanced,[delayed]).continuation.status,'prepare');
+assert.equal(rank(advanced,[neutral]).continuation.status,'pending');
+assert.equal(rank(advanced,[candidate(['c5'])]).continuation.status,'pending');
+assert.equal(rank(advanced,[direct],ctx,{depth:5}).continuation.status,'pending');
+assert.equal(rank(advanced,[neutral,candidate(['c5','c3'],-60)]).planCandidates.length,0);
+assert.equal(rank(advanced,[candidate(['c5','c3'],-250)]).continuation.status,'pending');
+assert.equal(rank(advanced,[direct],context(exchange,'b')).continuation.status,'pending');
+assert.equal(rank(exchanged,[candidate(['Bd7','Bg5'])]).continuation.status,'new');
+assert.equal(rank(exchanged,[candidate(['Bd7','Bg5'])],ctx,{comparisonIncomplete:true}).continuation.status,'pending');
+assert.equal(rank(replay('e4 e6 d4 d5'),[candidate(['e5','c5'])]).continuation.status,'pending');
+assert.equal(rank(advanced,[direct],{...ctx,objective:null}).continuation.status,'pending');
+assert(planSearchMoves(advanced.fen(),ctx,'Bd7').includes('c5'));
+assert(planSearchMoves(advanced.fen(),ctx,'Bd7').includes('Bd7'));
+assert(SEARCH_MODES.deep.mainMs>SEARCH_MODES.fast.mainMs);
+assert(SEARCH_MODES.deep.planMs>SEARCH_MODES.fast.planMs);
+
+for(const guide of guides){
+ for(const side of ['w','b']){
+  for(const {studyCase,label} of repertoire(guide,side)){
+   const selected=context(studyCase,side);
+   assert(selected.objective?.label,guide.id+' '+side+' '+label);
+  }
+ }
 }
-console.log('Black response perspective checks passed for Caro-Kann, French, Sicilian.');
+console.log('Variant objectives, tactical score gate, all four verdicts and weak evidence verified.');
