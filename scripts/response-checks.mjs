@@ -41,6 +41,7 @@ for(const [id,side,notation,kind,firstMove] of [
   const legal = new Chess(fen).moves().slice(0,3).map(san => ({san,pv:[san]}));
   const result = {planCandidates:[legal[0],legal[1]], candidates:[legal[1],legal[2]]};
   assert.deepEqual(responseCandidates(fen,routes,result).slice(0,3).map(choice => choice.kind),[kind,'plan','engine']);
+  assert.deepEqual(responseCandidates(fen,routes,result).slice(3,5).map(choice => choice.kind),['plan','engine']);
   assert.deepEqual(responseCandidates(fen,[],result).map(choice => choice.kind),['plan','engine','plan','engine']);
   assert.equal(responseCandidates(fen,[],{candidates:legal})[0].kind,'engine');
 }

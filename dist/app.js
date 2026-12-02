@@ -1,5 +1,5 @@
 import {treeTransitions} from './tree-transitions.js?v=20261202-response';
-import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-response';
+import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-priority';
 import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-vienna';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-repertoire';
 import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
