@@ -1,12 +1,14 @@
 import {Chess} from './chess.js';
-import {treeTransitions} from './tree-transitions.js?v=20261202-sync';
+import {treeTransitions} from './tree-transitions.js?v=20261203-links';
 import {repertoire} from './study-lines.js?v=20261202-sync';
+import {activeGuideLinks} from './guide-links.js?v=20261203-links';
 
 const positionKey = fen => fen.split(' ').slice(0,4).join(' ');
 
 export function deviationChoices(position, active, current, entries, side, knownLine) {
+  const links=position.turn()===side?activeGuideLinks(position,active.id,side,knownLine).filter(route=>route.follow.length):[];
   const opponent = position.history({verbose:true}).at(-1);
-  if (!opponent || opponent.color === side) return [];
+  if (!opponent || opponent.color === side) return links;
   const before = new Chess(opponent.before);
   const beforeKey = positionKey(opponent.before);
   const afterKey = positionKey(opponent.after);
@@ -14,10 +16,10 @@ export function deviationChoices(position, active, current, entries, side, known
   const prefix = position.history().slice(0,-1);
   let expected;
   if (prefix.every((move,index) => move === knownLine[index])) expected = knownLine[ply-1];
-  if (opponent.san === expected) return [];
+  if (opponent.san === expected) return links;
 
   const switched = treeTransitions(before,active,current,side,expected)
-    .filter(choice => choice.move === opponent.san)
+    .filter(choice => !choice.follow && choice.move === opponent.san)
     .map(choice => ({...choice, entry:repertoire(choice.guide,side)[choice.index], prefix:[...prefix,opponent.san], kind:'transition'}));
   const alternatives = entries.flatMap((entry,index) => {
     if (entry === current || entry.line.length <= ply) return [];
@@ -32,13 +34,13 @@ export function deviationChoices(position, active, current, entries, side, known
     return [];
   });
   const transitionLines = new Set(switched.map(choice => choice.entry.line.slice(choice.ply).join(' ')));
-  return [...switched,...alternatives.filter(choice => !transitionLines.has(choice.entry.line.slice(choice.ply).join(' ')))];
+  return [...links,...switched,...alternatives.filter(choice => !transitionLines.has(choice.entry.line.slice(choice.ply).join(' ')))];
 }
 
 export function responseCandidates(fen, entries, result) {
   const branches = entries.flatMap(choice => {
     const next = new Chess(fen);
-    const pv = choice.entry.line.slice(choice.ply,choice.ply+8);
+    const pv = choice.follow??choice.entry.line.slice(choice.ply,choice.ply+8);
     if (!pv.length) return [];
     for (const move of pv) {
       if (!next.moves().includes(move)) return [];

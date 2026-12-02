@@ -3,6 +3,7 @@ import {guides} from './catalog.js?v=20261202-branches';
 import {treeEntries} from './tree-entries.js';
 import {repertoire} from './study-lines.js?v=20261202-sync';
 import {responseLines} from './response-lines.js';
+import {followUpLinks} from './guide-links.js?v=20261203-links';
 
 const guidesById = new Map(guides.map(guide => [guide.id,guide]));
 const key = game => game.fen().split(' ').slice(0,4).join(' ');
@@ -69,9 +70,13 @@ export function treeTransitions(game, active, current, side, expectedMove) {
   if (game.turn() === side) return [];
   const startingRoutes = [];
   const responseRoutes = [];
+  const guideLinks = [];
   const routes = [...(treeByPosition.get(key(game)) ?? [])];
   for (const move of game.moves({verbose:true})) {
     const after = move.after.split(' ').slice(0,4).join(' ');
+    if(move.san!==expectedMove){
+      for(const link of followUpLinks(move.after,active.id,side))guideLinks.push({...link,move:move.san});
+    }
     for(const route of responsePositions.get(after)??[]){
       if(route.side===side) responseRoutes.push({...route,move:move.san});
     }
@@ -83,7 +88,7 @@ export function treeTransitions(game, active, current, side, expectedMove) {
     }
   }
   const seen = new Set();
-  return [...responseRoutes,...startingRoutes,...routes].flatMap(route => {
+  return [...guideLinks,...[...responseRoutes,...startingRoutes,...routes].flatMap(route => {
     if (route.move === expectedMove || route.id === active.id || route.id === current.guide.id) return [];
     const name = route.id+' '+route.move;
     if (seen.has(name)) return [];
@@ -92,5 +97,5 @@ export function treeTransitions(game, active, current, side, expectedMove) {
     if (!destination) return [];
     seen.add(name);
     return [{guide,move:route.move,preparation:route.preparation,label:route.label,...destination}];
-  });
+  }).filter(route=>!guideLinks.some(link=>link.move===route.move&&link.guide.id===route.guide.id))];
 }

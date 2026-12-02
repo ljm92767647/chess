@@ -454,6 +454,7 @@ html.atlas #branch-controls button{width:auto!important;height:auto!important;mi
 .candidate .candidate-heading{flex-wrap:wrap;gap:6px}
 .candidate .candidate-actions{display:flex;flex-wrap:wrap;gap:6px}
 .candidate-kind{margin-inline-start:4px;font-weight:800}
-.candidate-kind.kind-transition,.candidate-kind.kind-structure{color:#843b81}
+.candidate-kind.kind-transition,.candidate-kind.kind-structure,.candidate-kind.kind-guide-link{color:#843b81}
+.guide-link-status{margin-block:10px}
 .candidate-kind.kind-plan{color:#28634d}
 .candidate-kind.kind-engine{color:#285389}

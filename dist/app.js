@@ -1,6 +1,7 @@
-import {treeTransitions} from './tree-transitions.js?v=20261202-sync';
-import {renderTree} from './tree-view.js?v=20261202-sync';
-import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-sync';
+import {treeTransitions} from './tree-transitions.js?v=20261203-links';
+import {activeGuideLinks,boardKey} from './guide-links.js?v=20261203-links';
+import {renderTree} from './tree-view.js?v=20261203-links';
+import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261203-links';
 import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-sync';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-branches';
 import {openingRoadmap} from './roadmap.js?v=20261202-branches';
@@ -181,17 +182,40 @@ function showTransitions(label,choices){
  const dialog=lineDialog();
  const turn=Math.floor(step/2)+1+(step%2?'…':'.');
  dialog.innerHTML=`<form method="dialog" class="help-heading"><h2 id="line-branch-title">${label}</h2><button class="help-close" aria-label="닫기">×</button></form>
- <div class="line-branch-choices">${choices.map((entry,i)=>`<button type="button" data-destination="${i}"><b>${turn}${esc(entry.move)} · ${esc(entry.guide.name)}</b>${entry.preparation?`<small>이어 둘 수 · ${esc(entry.preparation)}</small>`:''}</button>`).join('')}</div>`;
+ <div class="line-branch-choices">${choices.map((entry,i)=>`<button type="button" data-destination="${i}"><b>${turn}${esc(entry.move)} · ${esc(entry.guide.name)}</b>${entry.text?`<small>${esc(entry.text)}</small>`:entry.preparation?`<small>이어 둘 수 · ${esc(entry.preparation)}</small>`:''}</button>`).join('')}</div>`;
  dialog.querySelectorAll('[data-destination]').forEach(button=>button.onclick=()=>{
   const entry=choices[Number(button.dataset.destination)];
   dialog.close();
-  enterTransition({...entry,prefix:[...game.history(),entry.move]});
+  if(entry.follow){
+   document.querySelector('[data-mode="free"]').click();
+   applyFree(entry.move);
+  }else enterTransition({...entry,prefix:[...game.history(),entry.move]});
  });
  dialog.showModal();
 }
 function enterTransition(entry){
  const query=new URLSearchParams({side:researchSide,line:entry.index,ply:entry.ply,prefix:entry.prefix.join(' ')});
  location.hash='opening/'+entry.guide.id+'?'+query.toString();
+}
+function openLinkedGuide(route){
+ if(boardKey(game.fen())!==route.frames.at(-1))return;
+ enterTransition({...route,prefix:researchPosition().history()});
+}
+function renderLinkStatus(position){
+ const routes=activeGuideLinks(position,active.id,researchSide,line);
+ for(const route of routes){
+  if(route.follow.length&&position.turn()===researchSide)continue;
+  const status=document.createElement('div');
+  status.className='callout guide-link-status';
+  status.textContent=route.guide.name+' · '+route.text;
+  if(!route.follow.length){
+   const button=document.createElement('button');
+   button.textContent='같은 국면에서 가이드 열기';
+   button.onclick=()=>openLinkedGuide(route);
+   status.append(' ',button);
+  }
+  $('#analysis-output').before(status);
+ }
 }
 function enterStructure(choice){
  activateStudy(choice.entry,choice.prefix.length,false,choice);
@@ -262,6 +286,7 @@ function renderResearch(){const history=[...freePrefix,...game.history()],tr=tra
  if($('#research-side'))$('#research-side').onchange=e=>setPlayingSide(e.target.value);$('#calculate').onclick=()=>calculate('fast');$('#calculate-deep').onclick=()=>calculate('deep');
 
  $('#free-reset').onclick=()=>seekResearch(0);if($('#preview-back'))$('#preview-back').onclick=()=>{const base=previewBase;cancelAnalysis();game=study.restore(base.snapshot);previewBase=null;analysisResult=base.result;last=game.history({verbose:true}).at(-1)||null;selected=null;renderBoard();renderPanel();};
+ renderLinkStatus(current);
  showAnalysis(previewBase?.result ?? analysisResult,routes);
  if($('#follow-choice'))$('#follow-choice').onclick=()=>{
   const button=[...document.querySelectorAll('#analysis-output [data-pv]')].find(b=>b.dataset.san===choice.example&&b.dataset.kind==='plan')
@@ -288,7 +313,7 @@ function showAnalysis(result,routes){
  if(result?.fen!==game.fen()&&base?.result!==result)result=null;
  const fen=base?.fen??game.fen();
  const candidates=base?.candidates??responseCandidates(fen,routes,result);
- const labels={transition:researchSide==='w'?'오프닝 전환':'디펜스 전환',structure:'구조 변경',plan:'오프닝 계획 연결',engine:'엔진의 계산 추천'};
+ const labels={transition:researchSide==='w'?'오프닝 전환':'디펜스 전환','guide-link':'기존 가이드 연결',structure:'구조 변경',plan:'오프닝 계획 연결',engine:'엔진의 계산 추천'};
  if(!candidates.length){
   root.innerHTML=game.isGameOver()?'<p>종료된 국면입니다.</p>':result?'<p>이번 계산에서 완성된 후보가 없습니다.</p>':'';
   return;
@@ -299,12 +324,13 @@ function showAnalysis(result,routes){
   const {kind,san,pv,destination}=candidate;
   const guide=destination?.entry.guide??currentStudy.guide;
   const explanation=explainCandidate(fen,san,guide,researchSide);
-  const detail=destination?`${destination.kind==='transition'?guide.name+' · ':''}${destination.entry.label} · 도감 수순`:
+  const detail=kind==='guide-link'?destination.guide.name+' · '+destination.text:destination?`${destination.kind==='transition'?guide.name+' · ':''}${destination.entry.label} · 도감 수순`:
    kind==='plan'?(candidate.continuity?.castle?'캐슬링을 먼저 하고 원래 목표를 준비합니다.':candidate.continuity?.prepares?'전개를 먼저 하고 원래 목표를 준비합니다.':'상대의 계산 응수 뒤에도 원래 구조와 계획을 이어갑니다.'):'';
-  const openLabel=kind==='structure'?'이 구조로 진행':labels[kind];
+  const openLabel=kind==='structure'?'이 구조로 진행':kind==='guide-link'?'합류 수 두기':labels[kind];
+  const canOpen=destination&&(kind!=='guide-link'||(destination.follow.length===1&&game.fen()===fen));
   return `<article class="candidate"><div class="candidate-heading">
    <b>비교 후보 ${i+1} · ${esc(san)} <span class="candidate-kind kind-${kind}">${labels[kind]}</span></b>
-   <div class="candidate-actions">${destination?`<button data-open-candidate="${i}">${openLabel}</button>`:''}
+   <div class="candidate-actions">${canOpen?`<button data-open-candidate="${i}">${openLabel}</button>`:''}
    <button data-pv="${i}" data-san="${esc(san)}" data-kind="${kind}">수순 확인</button></div></div>
    ${detail?`<p class="continuation-note">${esc(detail)}</p>`:''}<p>${esc(explanation.text)}</p>
    ${result&&!destination?`<p class="candidate-score">${ownScore(candidate,result)} · 깊이 ${candidate.depth||0} · 내 진영 기준</p>`:''}
@@ -326,6 +352,10 @@ function showAnalysis(result,routes){
  root.querySelectorAll('[data-open-candidate]').forEach(button=>button.onclick=()=>{
   const destination=candidates[+button.dataset.openCandidate].destination;
   if(destination.kind==='transition')enterTransition(destination);
+  else if(destination.kind==='guide-link'){
+   applyFree(destination.follow[0]);
+   openLinkedGuide(destination);
+  }
   else enterStructure(destination);
  });
 }

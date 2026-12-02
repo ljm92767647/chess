@@ -7,6 +7,7 @@ import {deviationChoices,responseCandidates} from '../dist/response-candidates.j
 import {responseLines} from '../dist/response-lines.js';
 import {treeForSide} from '../dist/tree-view.js';
 import {canSwitchSide} from '../dist/playing-side.js';
+import {guideLinks,followUpLinks} from '../dist/guide-links.js';
 
 const getGuide = id => guides.find(guide => guide.id === id);
 const board = notation => {
@@ -94,3 +95,27 @@ for(const side of ['w','b']){
   for(const route of Object.values(responseLines).filter(r=>r.side===side))assert(labels.has(route.label));
 }
 console.log('Six response gaps, their exact transpositions, both interactive trees and new side repertoires passed.');
+
+assert.equal(guideLinks.length,8);
+for(const link of guideLinks){
+  const source = getGuide(link.from);
+  const entries = repertoire(source,link.side);
+  const start = board(link.moves.slice(0,link.trigger-1).join(' '));
+  const expected = entries[0].line[link.trigger-1];
+  assert(treeTransitions(start,source,entries[0],link.side,expected).some(choice=>choice.follow&&choice.guide.id===link.guide.id));
+  const actual = board(link.moves.slice(0,link.trigger).join(' '));
+  const [candidate] = responseCandidates(actual.fen(),deviationChoices(actual,source,entries[0],entries,link.side,entries[0].line));
+  assert.equal(candidate.kind,'guide-link');
+  assert.equal(candidate.san,link.moves[link.trigger]);
+  for(const san of candidate.pv){
+    const options=followUpLinks(actual.fen(),source.id,link.side);
+    assert(!options.some(option=>option.follow.length===0));
+    actual.move(san);
+  }
+  const [joined]=followUpLinks(actual.fen(),source.id,link.side).filter(option=>option.follow.length===0);
+  assert.equal(joined.guide.id,link.guide.id);
+  assert.equal(position(actual.history().join(' ')),position(joined.entry.line.slice(0,joined.ply).join(' ')));
+}
+const changedMind=board('c4 c6 d4 Nf6');
+assert.equal(followUpLinks(changedMind.fen(),'english','w').length,0);
+console.log('Eight links reach exact existing guide positions only after the required moves.');

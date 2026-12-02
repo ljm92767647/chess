@@ -3,6 +3,7 @@ import {canSwitchSide,defaultSide} from './playing-side.js?v=20261202-branches';
 import {repertoire} from './study-lines.js?v=20261202-sync';
 import {treeEntries} from './tree-entries.js';
 import {responseLines} from './response-lines.js';
+import {guideLinks} from './guide-links.js?v=20261203-links';
 
 const byId=new Map(guides.map(guide=>[guide.id,guide]));
 const groups={e4:'킹 폰',d4:'퀸 폰',c4:'잉글리시',Nf3:'나이트 전개',b3:'퀸사이드 피앙케토',f4:'버드 오프닝'};
@@ -36,6 +37,11 @@ export function treeForSide(side){
     const end=route.id==='qgd'||route.id==='slav'?6:route.ply+1;
     const url='#opening/'+route.id+'?'+new URLSearchParams({side,line:index,ply:end});
     addPath(root,line.slice(0,end),{name:route.label,url});
+  }
+  for(const link of guideLinks){
+    if(link.side!==side)continue;
+    const query=new URLSearchParams({side,line:link.index,ply:link.ply,prefix:link.moves.join(' ')});
+    addPath(root,link.moves,{name:link.guide.name+'에 합류',url:'#opening/'+link.guide.id+'?'+query});
   }
   return root;
 }
