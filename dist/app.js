@@ -1,7 +1,7 @@
-import {treeTransitions} from './tree-transitions.js?v=20261202-branches';
-import {renderTree} from './tree-view.js';
-import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-branches';
-import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-branches';
+import {treeTransitions} from './tree-transitions.js?v=20261202-sync';
+import {renderTree} from './tree-view.js?v=20261202-sync';
+import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-sync';
+import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-sync';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-branches';
 import {openingRoadmap} from './roadmap.js?v=20261202-branches';
 import {planContext} from './continuity.js?v=20261202-response';
@@ -13,7 +13,7 @@ import {sources} from './guides.js?v=20261202-four-guides';
 import {guides,removed,ratingPolicy} from './catalog.js?v=20261202-branches';
 import {lessons,moveReason} from './lessons.js?v=20261202-branches';
 import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-vienna';
-import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-branches';
+import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-sync';
 import {moveInsight,responseAdvice} from './intent.js?v=20261202-vienna';
 import {ResearchLine} from './research.js';
 import {checklist,transition,explainCandidate} from './coach.js?v=20261202-vienna';
@@ -71,6 +71,7 @@ function resetStudy(){
  freeStartFen=null;
  study=null;
  mountStudyStrategy();
+ step=0;
  document.querySelector('[data-mode="line"]').click();
  if(location.hash.includes('?'))history.replaceState(null,'','#opening/'+active.id+'?side='+researchSide);
 }
@@ -93,14 +94,16 @@ function setStudy(entry,arrival){
  }
 }
 function mountStudyStrategy(){
- mountLearning(active,studyEntries,currentStudy,entry=>{
-  setStudy(entry);
-  setMode('line');
-  go(line.length);
+ mountLearning(active,studyEntries,currentStudy,entry=>activateStudy(entry,entry.line.length,true),entry=>{
+  activateStudy(entry,entry.line.length,true);
   document.querySelector('[data-mode="free"]').click();
-  $('#board-caption').textContent=entry.label+' · 실전 대응';
   $('#learn').scrollIntoView({behavior:'smooth'});
  },()=>researchSide,setPlayingSide);
+}
+function activateStudy(entry,ply,keepStrategy=false,arrival){
+ setStudy(entry,arrival);
+ mountStudyStrategy();
+ setMode('line',{ply,keepStrategy});
 }
 function setPlayingSide(side){
  if(!canSwitchSide(active)||side===researchSide)return;
@@ -191,10 +194,7 @@ function enterTransition(entry){
  location.hash='opening/'+entry.guide.id+'?'+query.toString();
 }
 function enterStructure(choice){
- setStudy(choice.entry,choice);
- mountStudyStrategy();
- setMode('line');
- go(choice.prefix.length);
+ activateStudy(choice.entry,choice.prefix.length,false,choice);
 }
 function showBranches(label,choices){
  const dialog=lineDialog();
@@ -211,13 +211,36 @@ function showBranches(label,choices){
   dialog.close();
   stop();
   $('#play').textContent='▶';
-  setStudy(studyEntries.find(entry=>entry.studyCase===choice.studyCase));
-  mountStudyStrategy();
-  go(at+1);
+  activateStudy(studyEntries.find(entry=>entry.studyCase===choice.studyCase),at+1);
  });
  dialog.showModal();
 }
-function setMode(m){stop();cancelAnalysis();$('#play').textContent='▶';if(m==='free'){if(mode!=='free'){freeStartFen=game.fen();freePrefix=game.history();study=new ResearchLine(freeStartFen);game=study.game();previewBase=null;}}else{game.reset();step=0;last=null;previewBase=null;}mode=m;selected=null;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));if(m==='train')autoOpponent();renderBoard();renderPanel();}
+function setMode(m,{ply,keepStrategy=false}={}){
+ stop();
+ cancelAnalysis();
+ $('#play').textContent='▶';
+ if(m==='free'){
+  if(mode!=='free'){
+   freeStartFen=game.fen();
+   freePrefix=game.history();
+   study=new ResearchLine(freeStartFen);
+   game=study.game();
+   previewBase=null;
+  }
+ }else{
+  replayLine(ply??(m==='line'&&mode!=='train'?step:0));
+  previewBase=null;
+ }
+ mode=m;
+ selected=null;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',!keepStrategy&&b.dataset.mode===m));
+ $('[data-atlas-tab]')?.classList.toggle('active',keepStrategy);
+ $('#learning').hidden=!keepStrategy;
+ $('#panel-body').hidden=keepStrategy;
+ if(m==='train')autoOpponent();
+ renderBoard();
+ renderPanel();
+}
 function autoOpponent(){while(step<line.length&&game.turn()!==researchSide){last=game.move(line[step++]);}if(step===line.length&&!done.includes(active.id)){done.push(active.id);persist();sidebar();}}
 function renderPanel(){if(!$('#panel-body'))return;$('#line-count').textContent=line.length+'개 반수';const p=$('#panel-body');
  if(mode==='line'){const note=step?moveReason(line.join(' '),step):null;p.innerHTML=`<p class="small muted current-study-name">${esc(currentStudy.label)} · ${sideName(researchSide)}</p><div class="move-list">${line.map((m,i)=>`${i%2===0?`<small>${i/2+1}.</small>`:''}<button data-step="${i+1}" class="${step===i+1?'current':''}" aria-label="${Math.floor(i/2)+1}수 ${i%2?'흑':'백'} ${esc(m)}">${esc(m)}</button>`).join('')}</div><button class="wide" id="deviation-start">여기서 상대가 다른 수를 둔다면?</button><div class="callout"><strong>${step?`${Math.ceil(step/2)}수 ${step%2?'백':'흑'} · ${esc(line[step-1])}`:'수순보다 목적을 먼저'}</strong>${note?`<p>${esc(note.why)}</p><details><summary>위협과 상대 대응</summary><p>${esc(note.threat)}</p><p>${esc(note.ignore)}</p></details>`:'수를 넘기면 그 수의 목적을 볼 수 있습니다.'}</div>${step===line.length?roadmapHTML(currentStudy.guide,selectedCase,researchSide,true):''}<button class="wide" id="begin-training">이 수순 직접 연습</button>`;p.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(+b.dataset.step));$('#deviation-start').onclick=()=>setMode('free');$('#begin-training').onclick=()=>setMode('train');

@@ -78,6 +78,16 @@ for(const id of ['london','english','reti']){
   assert.notDeepEqual(repertoire(guide,'w')[0].line,repertoire(guide,'b')[0].line);
 }
 for(const side of ['w','b']){
+  const labelsFor=id=>new Set(repertoire(getGuide(id),side).map(entry=>entry.label));
+  for(const id of ['caro','caro-exchange']){
+    assert(labelsFor(id).has(responseLines.caroExchange.label));
+    assert(labelsFor(id).has(responseLines.caroD3.label));
+  }
+  assert(labelsFor('reti').has(responseLines.reti.label));
+  assert(labelsFor('reti').has(responseLines.retiQgd.label));
+  assert(labelsFor('reti').has(responseLines.retiSlav.label));
+}
+for(const side of ['w','b']){
   const labels=new Set();
   const visit=branch=>{branch.links.forEach(link=>labels.add(link.name));branch.children.forEach(visit);};
   visit(treeForSide(side));

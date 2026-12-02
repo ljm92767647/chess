@@ -1,7 +1,7 @@
 import {Chess} from './chess.js';
 import {guides} from './catalog.js?v=20261202-branches';
 import {treeEntries} from './tree-entries.js';
-import {repertoire} from './study-lines.js?v=20261202-branches';
+import {repertoire} from './study-lines.js?v=20261202-sync';
 import {responseLines} from './response-lines.js';
 
 const guidesById = new Map(guides.map(guide => [guide.id,guide]));

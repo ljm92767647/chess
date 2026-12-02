@@ -1,6 +1,6 @@
 import {guides} from './catalog.js?v=20261202-branches';
 import {canSwitchSide,defaultSide} from './playing-side.js?v=20261202-branches';
-import {repertoire} from './study-lines.js?v=20261202-branches';
+import {repertoire} from './study-lines.js?v=20261202-sync';
 import {treeEntries} from './tree-entries.js';
 import {responseLines} from './response-lines.js';
 

@@ -17,17 +17,20 @@ export function strategyCases(guide) {
   return cases.filter((studyCase,index) => studyCase.response ||
     (!modernLines.has(studyCase.line) && (index < 3 || (featured && studyCase.label.startsWith(featured)))));
 }
-export function mountLearning(g, entries, selectedEntry, load, getSide, changeSide) {
+export function mountLearning(g, entries, selectedEntry, selectEntry, load, getSide, changeSide) {
   const cases = entries;
   const root = document.getElementById('learning');
-  let index = cases.indexOf(selectedEntry);
+  const index = cases.indexOf(selectedEntry);
+  const keepPickerFocus = document.activeElement?.id === 'study-case';
+  const openStructure = root.querySelector('.structure-details')?.open ?? false;
+  const openOpponent = root.querySelector('.opponent-plan')?.open ?? true;
   const roleSwitch = canSwitchSide(g) ? `<div class="atlas-switch" role="group" aria-label="내 진영">
     <button type="button" data-side="w">백으로 둘 때</button>
     <button type="button" data-side="b">흑으로 둘 때</button>
   </div>` : '';
   const picker = cases.length > 1 ? `<label for="study-case" class="small muted">구조 고르기</label>
     <select id="study-case" class="line-select">
-      ${cases.map((studyCase,i)=>`<option value="${i}">${esc(studyCase===selectedEntry && i===0 ? '현재 기본 수순 · '+studyCase.guide.name : studyCase.label)}</option>`).join('')}
+      ${cases.map((entry,i)=>`<option value="${i}">${esc(entry.label)}</option>`).join('')}
     </select>` : '';
   root.innerHTML = `${picker}<div class="atlas-side" ${roleSwitch?'':'hidden'}>${roleSwitch}</div><div id="case-content"></div>`;
   const host = root.querySelector('#case-content');
@@ -43,8 +46,6 @@ export function mountLearning(g, entries, selectedEntry, load, getSide, changeSi
     const c = position(s.line);
     const facts = pawnFacts(c);
     const opponentPlan = s.plans[opponent === 'w' ? 0 : 1];
-    const expanded = host.querySelector('.structure-details')?.open;
-    const opponentExpanded = host.querySelector('.opponent-plan')?.open ?? true;
     root.dataset.playerSide = side;
     buttons.forEach(button => {
       const selected = button.dataset.side === side;
@@ -56,15 +57,15 @@ export function mountLearning(g, entries, selectedEntry, load, getSide, changeSi
     const preparation = s.plans[perspective][2];
     const summary = `<div class="atlas-facts"><u>내가 노리는 것</u><span>${esc(target)}</span><u>준비할 수</u><span>${esc(preparation)}</span></div>`;
     host.innerHTML = `${summary}${roadmapHTML(entry.guide,s,side)}
-      <details class="compact-detail opponent-plan" ${opponentExpanded?'open':''}>
+      <details class="compact-detail opponent-plan" ${openOpponent?'open':''}>
         <summary>상대의 계획 · ${sideName(opponent)}</summary>
         <ol class="essential-plan">${opponentPlan.slice(1,4).map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
         <div class="essential-counter"><b>이 구조에서 주의할 수</b><ul>${s.counters.slice(0,2).map(move=>`<li>${esc(move)}</li>`).join('')}</ul></div>
       </details>
-      <details class="compact-detail structure-details" ${expanded?'open':''}>
+      <details class="compact-detail structure-details" ${openStructure?'open':''}>
         <summary>폰·기물 배치</summary>
         <p class="small muted">파일 = 세로줄 · 폰 돌파 = 폰을 밀거나 교환해 길 열기</p>
-        <div class="structure-layout"><div>${miniBoard(c,s.label,side)}<button id="study-load" class="primary wide">이 배치로 연습</button></div>
+        <div class="structure-layout"><div>${miniBoard(c,s.label,side)}<button id="study-load" class="primary wide">이 배치에서 대응 연습</button></div>
         <div><p><b>폰은 이렇게</b><br>${esc(s.structure)}</p>${[side,opponent].map(color=>`<p><b>${sideName(color)} 기물은 이렇게</b><br>${esc(s.pieces[color==='w'?0:1])}</p>`).join('')}
         <p class="small muted">폰 없는 세로줄: ${facts.open.join('·')||'없음'}<br>폰이 겹친 세로줄: 백 ${facts.white.doubled.join('·')||'없음'} / 흑 ${facts.black.doubled.join('·')||'없음'}</p></div></div>
       </details>`;
@@ -72,8 +73,12 @@ export function mountLearning(g, entries, selectedEntry, load, getSide, changeSi
   }
 
   buttons.forEach(button => {button.onclick = () => changeSide(button.dataset.side);});
-  if (select) select.onchange = () => {index = Number(select.value); draw();};
+  if (select) select.onchange = () => {
+    const entry=cases[Number(select.value)];
+    if(entry && entry!==selectedEntry) selectEntry(entry);
+  };
   draw();
+  if(keepPickerFocus)select?.focus({preventScroll:true});
   return draw;
 }
 let left='french',right='caro';

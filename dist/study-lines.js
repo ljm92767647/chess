@@ -1,6 +1,6 @@
 import {guides} from './catalog.js?v=20261202-branches';
 import {moves} from './lessons.js?v=20261202-branches';
-import {strategyCases} from './learning.js?v=20261202-branches';
+import {strategyCases} from './learning.js?v=20261202-sync';
 import {canSwitchSide,defaultSide,repertoireId} from './playing-side.js?v=20261202-branches';
 import {responseLines} from './response-lines.js';
 
@@ -43,6 +43,16 @@ export function repertoire(guide, side) {
         seen.add(key);
         entries.push(entry);
       }
+    }
+  }
+  const linked = ['caro','caro-exchange'].includes(guide.id) ? [responseLines.caroExchange,responseLines.caroD3]
+    : guide.id==='reti' ? [responseLines.retiQgd,responseLines.retiSlav] : [];
+  for(const route of linked){
+    const entry=studyOptions(byId.get(route.id)).find(option=>option.label===route.label);
+    const key=entry.line.join(' ');
+    if(!seen.has(key)){
+      seen.add(key);
+      entries.push(entry);
     }
   }
   return entries;

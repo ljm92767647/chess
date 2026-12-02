@@ -1,6 +1,6 @@
 import {Chess} from './chess.js';
-import {treeTransitions} from './tree-transitions.js?v=20261202-branches';
-import {repertoire} from './study-lines.js?v=20261202-branches';
+import {treeTransitions} from './tree-transitions.js?v=20261202-sync';
+import {repertoire} from './study-lines.js?v=20261202-sync';
 
 const positionKey = fen => fen.split(' ').slice(0,4).join(' ');
 
