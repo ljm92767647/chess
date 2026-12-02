@@ -1,11 +1,10 @@
-import {sideTitle} from './playing-side.js';
+import {sideTitle} from './playing-side.js?v=20261202-repertoire';
 /* ===========================================================
    ATLAS — 시작 페이지 · 레이아웃 정리 · 중복 제거
    기존 app.js 동작은 그대로 두고 렌더 결과만 다듬는다.
    =========================================================== */
 import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
 import {lessons} from './lessons.js?v=20261202-structures';
-import {strategyCases} from './learning.js?v=20261202-side-strategy';
 import {profile, purposes, directions} from './purposes.js?v=20261202-structures';
 import {annotations} from './move-reasons.js';
 import {moves, pawnFacts, position} from './lessons.js?v=20261202-structures';
@@ -288,27 +287,6 @@ function strategyTab(){
   if (learn.hidden === undefined || (!learn.hidden && !body.hidden)) show(false);
 }
 
-/* 폰 구조 요약 표: 긴 단락 위에 핵심만 먼저 */
-function facts(g){
-  const learn = document.getElementById('learning');
-  if (!learn || learn.querySelector('.atlas-facts')) return;
-  const c = strategyCases(g)[Number(learn.querySelector('#study-case')?.value ?? 0)];
-  if (!c) return;
-  const rows = [];
-  const perspective = learn.dataset.playerSide === 'b' ? 1 : 0;
-  const target = c.targets?.[perspective];
-  if (target) rows.push(['내가 노리는 것', target.replace(/^[백흑]:\s*/, '')]);
-  const preparation = c.plans?.[perspective]?.[2];
-  if (preparation) rows.push(['준비할 수', preparation]);
-  if (!rows.length) return;
-  const host = learn.querySelector('#case-content');
-  if (!host) return;
-  const el = document.createElement('div');
-  el.className = 'atlas-facts';
-  el.innerHTML = rows.map(([k, v]) => `<u>${esc(k)}</u><span>${esc(v)}</span>`).join('');
-  host.prepend(el);
-}
-
 /* ---------- 5. 실행 ---------- */
 let painting = false;
 /* ---------- 8. 폰·기물 배치 긴 단락 → 표 ---------- */
@@ -412,7 +390,7 @@ function paint(){
     const g = currentGuide();
     document.documentElement.classList.toggle('atlas-detail', !!g);
     if (g && document.querySelector('#main .title-row')){
-      meta(g); strategyTab(); facts(g); terms(); next(g); misses(g);
+      meta(g); strategyTab(); terms(); next(g); misses(g);
     }
     tidy(); layout();
     why(); research(); carousel(); glossary();

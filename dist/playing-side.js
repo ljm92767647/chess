@@ -11,6 +11,21 @@ const twoSidedFamilies = [
 ];
 const bothSides = new Set(twoSidedFamilies.flat());
 
+const familyRepertoire = [
+  { w:'italian', b:'open-game' },
+  { w:'ruy', b:'marshall' },
+  { w:'queens-gambit', b:'qgd' },
+  { w:'french-advance', b:'french' },
+  { w:'caro-advance', b:'caro' },
+  { w:'alapin', b:'sicilian' },
+];
+
+export function repertoireId(guide, side) {
+  if (defaultSide(guide) === side || !canSwitchSide(guide)) return guide.id;
+  const index = twoSidedFamilies.findIndex(family => family.includes(guide.id));
+  return familyRepertoire[index][side];
+}
+
 export function defaultSide(guide) {
   return guide.category.startsWith('흑') ? 'b' : 'w';
 }

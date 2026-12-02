@@ -15,27 +15,29 @@ export function strategyCases(guide) {
   const featured = featuredStructures[guide.id];
   return cases.filter((studyCase,index) => index < 3 || (featured && studyCase.label.startsWith(featured)));
 }
-export function mountLearning(g, load, getSide, changeSide) {
-  const cases = strategyCases(g);
+export function mountLearning(g, entries, selectedEntry, load, getSide, changeSide) {
+  const cases = entries;
   const root = document.getElementById('learning');
-  let index = 0;
+  let index = cases.indexOf(selectedEntry);
   const roleSwitch = canSwitchSide(g) ? `<div class="atlas-switch" role="group" aria-label="내 진영">
     <button type="button" data-side="w">백으로 둘 때</button>
     <button type="button" data-side="b">흑으로 둘 때</button>
   </div>` : '';
   const picker = cases.length > 1 ? `<label for="study-case" class="small muted">구조 고르기</label>
     <select id="study-case" class="line-select">
-      ${cases.map((studyCase,i)=>`<option value="${i}">${esc(studyCase.label)}</option>`).join('')}
+      ${cases.map((studyCase,i)=>`<option value="${i}">${esc(studyCase===selectedEntry && i===0 ? '현재 기본 수순 · '+studyCase.guide.name : studyCase.label)}</option>`).join('')}
     </select>` : '';
   root.innerHTML = `${picker}<div class="atlas-side" ${roleSwitch?'':'hidden'}>${roleSwitch}</div><div id="case-content"></div>`;
   const host = root.querySelector('#case-content');
   const buttons = [...root.querySelectorAll('[data-side]')];
   const select = root.querySelector('#study-case');
+  if (select) select.value = String(index);
 
   function draw() {
     const side = getSide();
     const opponent = side === 'w' ? 'b' : 'w';
-    const s = cases[index];
+    const entry = cases[index];
+    const s = entry.studyCase;
     const c = position(s.line);
     const facts = pawnFacts(c);
     const opponentPlan = s.plans[opponent === 'w' ? 0 : 1];
@@ -47,7 +49,11 @@ export function mountLearning(g, load, getSide, changeSide) {
       button.classList.toggle('on', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
-    host.innerHTML = `${roadmapHTML(g,s,side)}
+    const perspective = side === 'w' ? 0 : 1;
+    const target = s.targets[perspective]?.replace(/^[백흑]:\s*/, '');
+    const preparation = s.plans[perspective][2];
+    const summary = `<div class="atlas-facts"><u>내가 노리는 것</u><span>${esc(target)}</span><u>준비할 수</u><span>${esc(preparation)}</span></div>`;
+    host.innerHTML = `${summary}${roadmapHTML(entry.guide,s,side)}
       <details class="compact-detail opponent-plan" ${opponentExpanded?'open':''}>
         <summary>상대의 계획 · ${sideName(opponent)}</summary>
         <ol class="essential-plan">${opponentPlan.slice(1,4).map(step=>`<li>${esc(step)}</li>`).join('')}</ol>
@@ -60,7 +66,7 @@ export function mountLearning(g, load, getSide, changeSide) {
         <div><p><b>폰은 이렇게</b><br>${esc(s.structure)}</p>${[side,opponent].map(color=>`<p><b>${sideName(color)} 기물은 이렇게</b><br>${esc(s.pieces[color==='w'?0:1])}</p>`).join('')}
         <p class="small muted">폰 없는 세로줄: ${facts.open.join('·')||'없음'}<br>폰이 겹친 세로줄: 백 ${facts.white.doubled.join('·')||'없음'} / 흑 ${facts.black.doubled.join('·')||'없음'}</p></div></div>
       </details>`;
-    host.querySelector('#study-load').onclick = () => load(s.line,s.label,s);
+    host.querySelector('#study-load').onclick = () => load(entry);
   }
 
   buttons.forEach(button => {button.onclick = () => changeSide(button.dataset.side);});
