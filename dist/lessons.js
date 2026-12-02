@@ -1,10 +1,10 @@
 import {Chess} from './chess.js';
-import {guides} from './guides.js';
-import {P} from './strategy.js';
-import {specs,exampleLines} from './strategy-map.js';
-import {overrides} from './strategy-overrides.js';
+import {guides} from './guides.js?v=20261202-four-guides';
+import {P} from './strategy.js?v=20261202-four-guides';
+import {specs,exampleLines} from './strategy-map.js?v=20261202-four-guides';
+import {overrides} from './strategy-overrides.js?v=20261202-four-guides';
 import {annotations} from './move-reasons.js';
-import {addKeyReasons} from './key-move-reasons.js';
+import {addKeyReasons} from './key-move-reasons.js?v=20261202-four-guides';
 import {review} from './lesson-review.js';
 import {extend} from './additional-cases.js';
 export const moves=s=>s.replace(/\d+\.(\.\.)?/g,'').trim().split(/\s+/).filter(Boolean);

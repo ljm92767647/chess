@@ -1,4 +1,4 @@
-import {guides} from './guides.js';
+import {guides} from './guides.js?v=20261202-four-guides';
 // A guide's exact prefix protects strategic annotations from unrelated positions.
 export function addKeyReasons(annotations){const entries=[
 ['london','Bf4','w','e3 전에 어두운 칸 비숍을 사슬 밖에 꺼내 중앙·왕측 활동을 확보합니다.','즉시 재료 위협보다 Ne5/e4 계획의 기반입니다.','흑은 …c5/…Qb6로 d4/b2를 압박해 백의 자동 배치를 시험할 수 있습니다.'],

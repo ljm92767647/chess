@@ -1,7 +1,7 @@
-import {openingRoadmap} from './roadmap.js';
-import {profile} from './purposes.js?v=20261202-align';
-import {lessons,position,pawnFacts,theorySources} from './lessons.js';
-import {guides,ratingPolicy} from './catalog.js?v=20261202-branches';
+import {openingRoadmap} from './roadmap.js?v=20261202-four-guides';
+import {profile} from './purposes.js?v=20261202-four-guides';
+import {lessons,position,pawnFacts,theorySources} from './lessons.js?v=20261202-four-guides';
+import {guides,ratingPolicy} from './catalog.js?v=20261202-four-guides';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function miniBoard(c,label){return `<div class="structure-board" role="img" aria-label="${esc(label)} 폰 구조">${[8,7,6,5,4,3,2,1].flatMap(r=>[...'abcdefgh'].map((f,i)=>{const p=c.get(f+r);return `<div class="mini-square ${(i+r)%2===1?'mini-dark':''}">${p?.type==='p'?`<img src="./pieces/${p.color}P.svg" alt="${p.color==='w'?'백':'흑'} 폰 ${f+r}">`:''}</div>`})).join('')}</div>`;}
 export function roadmapHTML(g,studyCase=lessons[g.id].cases[0],side=profile(g).side,compact=false){const r=openingRoadmap(g,studyCase,side);return `<section class="roadmap-card" aria-label="${compact?'대표 수순 뒤 계획':'배치의 이점과 다음 계획'}"><small>${compact?'대표 수순 끝 · 다음은 이렇게':'선택한 대표 배치 기준'} · ${side==='w'?'백':'흑'}</small><h3>이 배치를 만드는 이유</h3><p class="roadmap-gain">${esc(r.gain)}</p><h4>배치 후에는</h4><ol class="roadmap-steps">${r.steps.map((x,i)=>`<li><span>${i+1}</span><p>${esc(x)}</p></li>`).join('')}</ol><div class="roadmap-finish"><b>만들고 싶은 장면</b><p>${esc(r.goal)}</p></div></section>`;}

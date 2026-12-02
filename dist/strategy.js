@@ -1,9 +1,9 @@
 // Strategy lessons are scoped to legal, named example positions, not engine evaluations.
 import {Chess} from './chess.js';
-import {guides} from './guides.js';
+import {guides} from './guides.js?v=20261202-four-guides';
 import {extra} from './strategy-extra.js';
-import {specs,exampleLines} from './strategy-map.js';
-import {overrides} from './strategy-overrides.js';
+import {specs,exampleLines} from './strategy-map.js?v=20261202-four-guides';
+import {overrides} from './strategy-overrides.js?v=20261202-four-guides';
 const split=s=>s.split('|');
 export const P={...extra};
 function profile(id,title,purpose,structure,ideas,pieces,targets,counters,white,black){P[id]={id,title,purpose,structure,ideas:split(ideas),pieces:split(pieces),targets:split(targets),counters:split(counters),plans:[white.split('→'),black.split('→')]};}
