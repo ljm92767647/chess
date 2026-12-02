@@ -1,7 +1,7 @@
 import {canSwitchSide,sideName} from './playing-side.js';
-import {openingRoadmap} from './roadmap.js?v=20261202-structures';
-import {profile} from './purposes.js?v=20261202-structures';
-import {lessons,position,pawnFacts,theorySources} from './lessons.js?v=20261202-structures';
+import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
+import {profile} from './purposes.js?v=20261202-vienna';
+import {lessons,position,pawnFacts,theorySources} from './lessons.js?v=20261202-vienna';
 import {guides,ratingPolicy} from './catalog.js?v=20261202-four-guides';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function miniBoard(c,label,side='w'){

@@ -1,19 +1,19 @@
-import {branchesAt,repertoire,sharedPly} from './study-lines.js';
+import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-vienna';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-repertoire';
-import {openingRoadmap} from './roadmap.js?v=20261202-structures';
+import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
 import {planContext} from './continuity.js?v=20261201-plan2';
-import {mountHome} from './home.js?v=20261202-structures';
+import {mountHome} from './home.js?v=20261202-vienna';
 import {assessedPlan,scoreText} from './plan-analysis.js?v=20261201-plan2';
-import {choosePlan} from './plan-choice.js?v=20261202-structures';
+import {choosePlan} from './plan-choice.js?v=20261202-vienna';
 import {Chess} from './chess.js';
 import {sources} from './guides.js?v=20261202-four-guides';
 import {guides,removed,ratingPolicy} from './catalog.js?v=20261202-four-guides';
-import {lessons,moveReason} from './lessons.js?v=20261202-structures';
-import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-structures';
-import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-repertoire';
-import {moveInsight,responseAdvice} from './intent.js?v=20261202-structures';
+import {lessons,moveReason} from './lessons.js?v=20261202-vienna';
+import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-vienna';
+import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-vienna';
+import {moveInsight,responseAdvice} from './intent.js?v=20261202-vienna';
 import {ResearchLine} from './research.js';
-import {checklist,transition,explainCandidate} from './coach.js?v=20261202-structures';
+import {checklist,transition,explainCandidate} from './coach.js?v=20261202-vienna';
 
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
@@ -136,9 +136,12 @@ function showBranches(label,choices){
   dialog.setAttribute('aria-labelledby','line-branch-title');
   document.body.append(dialog);
  }
+ const turn = Math.floor(step/2)+1+(step%2?'…':'.');
+ const nextMove = line[step];
  dialog.innerHTML=`<form method="dialog" class="help-heading"><h2 id="line-branch-title">${label}</h2><button class="help-close" aria-label="닫기">×</button></form>
+ ${nextMove?`<p class="small muted">현재 수순의 다음 수 · ${esc(turn+nextMove)}</p>`:''}
  <div class="line-branch-choices">${choices.map((choice,index)=>`<button type="button" data-branch="${index}">
- <b>${Math.floor(step/2)+1}${step%2?'…':'.'}${esc(choice.line[step])} · ${esc(choice.label)}</b>
+ <b>${turn}${esc(choice.line[step])} · ${esc(choice.label)}</b>
  ${choice.reference?'<small>다른 오프닝의 참고 구조</small>':''}</button>`).join('')}</div>`;
  dialog.querySelectorAll('[data-branch]').forEach(button=>button.onclick=()=>{
   const choice=choices[Number(button.dataset.branch)];

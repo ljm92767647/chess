@@ -1,4 +1,4 @@
-import {lessons} from './lessons.js?v=20261202-structures';
+import {lessons} from './lessons.js?v=20261202-vienna';
 export const purposes=[
  ['center','중앙 영향력','중앙 폰과 핵심 칸을 다뤄 말이 활동할 공간을 얻습니다.'],
  ['develop','말 전개','말을 싸움에 참여시키고 서로 협력하게 합니다.'],

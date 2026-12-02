@@ -1,8 +1,8 @@
-import {lessons} from './lessons.js?v=20261202-structures';
-import {profile} from './purposes.js?v=20261202-structures';
+import {lessons} from './lessons.js?v=20261202-vienna';
+import {profile} from './purposes.js?v=20261202-vienna';
 // Benefits are opportunities created by the representative position, not a winning evaluation.
 const briefs={
- vienna:['e5의 폰으로 흑의 활동을 제한하고, f폰 교환으로 f세로줄을 활용할 기회를 만듭니다.','비숍 전개와 캐슬링으로 킹을 지키기','d4를 준비해 e5 폰을 받치기','중앙과 f세로줄에서 기물을 활동시키기'],
+ vienna:['Bc4로 비숍을 꺼내고 d3로 e4를 받쳤습니다. 백은 캐슬링을 마쳤고 f폰은 아직 f2에 있습니다.','c1 비숍을 전개하고 룩을 중앙에 연결','d4로 흑 e5를 흔들 조건 확인','중앙이 열리면 전개한 기물로 열린 선 활용'],
  'vienna-gambit':['중앙 공간과 기물 활동을 얻습니다. 이 대표 교환형에서는 폰 수가 같아졌지만 c폰이 겹칩니다.','비숍을 꺼내고 캐슬링 준비','d4로 중앙을 튼튼하게 만들기','e5를 지키면서 중앙·f세로줄 활용'],
  italian:['c4 비숍과 f3 나이트가 중앙을 겨누고 킹도 안전합니다. c3 폰은 나중에 d4를 받칠 준비입니다.','c1 비숍을 e3·g5 방향으로 꺼내기','Re1·Nbd2 등으로 d4 지원 늘리기','d4로 e5를 흔들고 열린 길에 기물 투입'],
  ruy:['b3 비숍의 긴 공격선과 e4 중앙을 유지하며, 흑 e5 폰을 압박할 기반을 얻습니다.','c3·d3 또는 d4 중 중앙 형태 선택','b1 나이트와 c1 비숍을 전개','d4가 가능할 때 중앙을 열고 e5 압박'],

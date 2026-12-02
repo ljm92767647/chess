@@ -1,6 +1,6 @@
 import {guides} from './catalog.js?v=20261202-four-guides';
-import {moves} from './lessons.js?v=20261202-structures';
-import {strategyCases} from './learning.js?v=20261202-repertoire';
+import {moves} from './lessons.js?v=20261202-vienna';
+import {strategyCases} from './learning.js?v=20261202-vienna';
 import {canSwitchSide,defaultSide,repertoireId} from './playing-side.js?v=20261202-repertoire';
 
 const byId = new Map(guides.map(guide => [guide.id, guide]));

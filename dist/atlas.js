@@ -4,10 +4,10 @@ import {sideTitle} from './playing-side.js?v=20261202-repertoire';
    기존 app.js 동작은 그대로 두고 렌더 결과만 다듬는다.
    =========================================================== */
 import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
-import {lessons} from './lessons.js?v=20261202-structures';
-import {profile, purposes, directions} from './purposes.js?v=20261202-structures';
+import {lessons} from './lessons.js?v=20261202-vienna';
+import {profile, purposes, directions} from './purposes.js?v=20261202-vienna';
 import {annotations} from './move-reasons.js';
-import {moves, pawnFacts, position} from './lessons.js?v=20261202-structures';
+import {moves, pawnFacts, position} from './lessons.js?v=20261202-vienna';
 
 document.documentElement.classList.add('atlas');
 
