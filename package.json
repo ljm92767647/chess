@@ -10,6 +10,6 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "test": "node scripts/verify.mjs && node scripts/review-checks.mjs && node scripts/learning-checks.mjs && node scripts/engine-checks.mjs"
+    "test": "node scripts/verify.mjs && node scripts/review-checks.mjs && node scripts/learning-checks.mjs && node scripts/continuity-checks.mjs && node scripts/response-checks.mjs && node scripts/engine-checks.mjs"
   }
 }

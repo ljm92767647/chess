@@ -52,6 +52,7 @@ function entryAtPosition(guide, side, position, preparation) {
 
 export function treeTransitions(game, active, current, side, expectedMove) {
   if (game.turn() === side) return [];
+  const startingRoutes = [];
   const routes = [...(treeByPosition.get(key(game)) ?? [])];
   for (const move of game.moves({verbose:true})) {
     const after = move.after.split(' ').slice(0,4).join(' ');
@@ -59,11 +60,11 @@ export function treeTransitions(game, active, current, side, expectedMove) {
     if (side === 'b' && game.moveNumber() === 1 && game.turn() === 'w') {
       const choices = move.san === 'e4' ? ['open-game','caro','french','sicilian','scandinavian','pirc','modern']
         : move.san === 'd4' ? ['qgd','nimzo','kings-indian','dutch'] : [];
-      for (const id of choices) routes.push({id,move:move.san,after,preparation:guidesById.get(id).line.split(' ')[1]});
+      for (const id of choices) startingRoutes.push({id,move:move.san,after,preparation:guidesById.get(id).line.split(' ')[1]});
     }
   }
   const seen = new Set();
-  return routes.flatMap(route => {
+  return [...startingRoutes,...routes].flatMap(route => {
     if (route.move === expectedMove || route.id === active.id || route.id === current.guide.id) return [];
     const name = route.id+' '+route.move;
     if (seen.has(name)) return [];

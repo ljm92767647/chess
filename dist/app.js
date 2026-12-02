@@ -1,10 +1,11 @@
-import {treeTransitions} from './tree-transitions.js';
+import {treeTransitions} from './tree-transitions.js?v=20261202-response';
+import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-response';
 import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-vienna';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-repertoire';
 import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
-import {planContext} from './continuity.js?v=20261201-plan2';
+import {planContext} from './continuity.js?v=20261202-response';
 import {mountHome} from './home.js?v=20261202-vienna';
-import {assessedPlan,scoreText} from './plan-analysis.js?v=20261201-plan2';
+import {assessedPlan,scoreText} from './plan-analysis.js?v=20261202-response';
 import {choosePlan} from './plan-choice.js?v=20261202-vienna';
 import {Chess} from './chess.js';
 import {sources} from './guides.js?v=20261202-four-guides';
@@ -46,14 +47,14 @@ $('#search').oninput=sidebar;
 $('#search').onkeydown=e=>{if(e.key==='Enter'){setMenu(false);location.hash='library';library($('#search').value);}};
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key==='/'){e.preventDefault();setMenu(true);$('#search').focus();}if(!document.body.classList.contains('menu-open')&&active&&['line','free'].includes(mode)&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const delta=e.key==='ArrowRight'?1:-1;if(mode==='line')go(step+delta);else seekResearch(study.cursor+delta);}});
 
-function opening(g,arrival){stop();cancelAnalysis();active=g;game.reset();step=0;mode='line';selected=null;last=null;freeStartFen=null;freePrefix=[];previewBase=null;researchSide=arrival?.side??defaultSide(g);studyEntries=repertoire(g,researchSide);setStudy(studyEntries[arrival?.index]??studyEntries[0]);sidebar();document.title=g.name+' ('+sideTitle(g)+') · 오프닝 아틀라스';
+function opening(g,arrival){stop();cancelAnalysis();active=g;game.reset();step=0;mode='line';selected=null;last=null;freeStartFen=null;freePrefix=[];previewBase=null;researchSide=arrival?.side??defaultSide(g);studyEntries=repertoire(g,researchSide);setStudy(studyEntries[arrival?.index]??studyEntries[0],arrival);sidebar();document.title=g.name+' ('+sideTitle(g)+') · 오프닝 아틀라스';
  $('#main').innerHTML=`<div class="crumb"><a href="#library">오프닝 도감</a><span>/</span><span>${esc(g.category)}</span></div><div class="title-row"><div><div class="eyebrow">${esc(g.en)}</div><h1>${esc(g.name)} <span class="opening-side">(${sideTitle(g)})</span></h1></div><button class="save" id="save">${saved.includes(g.id)?'★ 저장됨':'☆ 저장하기'}</button></div><p class="subtitle">${esc(lessons[g.id].summary)}</p><section id="learn"><div class="workspace"><div class="board-card"><div class="board-head"><span id="board-mode-label">수순 따라가기</span><small id="turn-label"></small></div><div class="board-frame"><div class="board" id="board" aria-label="인터랙티브 체스판"></div></div><div class="board-controls"><div class="steps"><button id="start" aria-label="처음으로">⏮</button><button id="prev" aria-label="이전 수">‹</button><button id="play" aria-label="자동 재생">▶</button><button id="next" aria-label="다음 수">›</button><button id="end" aria-label="마지막으로">⏭</button></div><div class="board-line-actions"><span id="branch-controls"></span>${canSwitchSide(g)?'<button id="flip" aria-label="내 진영 바꾸기">↻</button>':''}</div></div><div class="mode-label" id="board-caption"></div></div><div class="panel"><div class="panel-top"><span>오프닝 연구실</span><small id="line-count"></small></div><div class="tabs"><button data-mode="line" class="active">수순 보기</button><button data-mode="train">직접 두기</button><button data-mode="free">실전 대응</button></div><div class="panel-body" id="panel-body"></div></div></div></section><section id="learning"></section><div class="callout essential-caution"><strong>이것만 주의하세요</strong>${esc(g.caution)}</div><details class="compact-detail"><summary>이 오프닝의 출처별 평가</summary><div class="tier-pair"><div class="tier-box"><small>체스프릭</small><b>${esc(g.cf)}</b><a href="${sources[2].url}" target="_blank" rel="noopener">원문</a></div><div class="tier-box"><small>히카루·고담</small><b>${esc(g.hk)}</b><a href="${sources[3].url}" target="_blank" rel="noopener">원문</a></div></div></details><div class="source-inline"><a href="#sources">출처·선정 기준</a><a href="./chess-LICENSE.txt" target="_blank">chess.js 라이선스</a><a href="./engine/NOTICE.txt" target="_blank">Stockfish 출처·라이선스</a><a href="./pieces/NOTICE.txt" target="_blank">기물 이미지 출처</a></div>`;
  $('#save').onclick=()=>{saved=saved.includes(g.id)?saved.filter(id=>id!==g.id):[...saved,g.id];persist();$('#save').textContent=saved.includes(g.id)?'★ 저장됨':'☆ 저장하기';};
  $('#start').onclick=resetStudy;$('#prev').onclick=()=>mode==='free'?seekResearch(study.cursor-1):go(step-1);$('#next').onclick=()=>mode==='free'?seekResearch(study.cursor+1):go(step+1);$('#end').onclick=()=>mode==='free'?seekResearch(study.moves.length):go(line.length);if($('#flip'))$('#flip').onclick=()=>setPlayingSide(researchSide==='w'?'b':'w');
  $('#play').onclick=()=>{if(timer){stop();$('#play').textContent='▶';return;}if(step===line.length)go(0);timer=setInterval(()=>{if(step===line.length){stop();$('#play').textContent='▶';}else go(step+1);},950);$('#play').textContent='Ⅱ';};
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
  mountStudyStrategy();
- if(arrival)replayLine(arrival.ply);
+ if(arrival)replayLine(arrival.prefix?.length && line !== currentStudy.line ? arrival.prefix.length : arrival.ply);
  renderBoard();renderPanel();
 }
 function renderBoard(){if(!$('#board'))return;const flipped=researchSide==='b',files=flipped?'hgfedcba':'abcdefgh',ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],legal=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];
@@ -72,10 +73,23 @@ function resetStudy(){
  document.querySelector('[data-mode="line"]').click();
  if(location.hash.includes('?'))history.replaceState(null,'','#opening/'+active.id+'?side='+researchSide);
 }
-function setStudy(entry){
+function setStudy(entry,arrival){
  currentStudy=entry;
  line=entry.line;
  selectedCase=entry.studyCase;
+ if(!arrival?.prefix?.length || arrival.ply>line.length) return;
+ const notation=arrival.prefix;
+ if(notation.length===arrival.ply && notation.every((san,i)=>san===line[i])) return;
+ try{
+  const actual=new Chess(),target=new Chess();
+  notation.forEach(san=>actual.move(san));
+  line.slice(0,arrival.ply).forEach(san=>target.move(san));
+  if(actual.fen().split(' ').slice(0,4).join(' ')===target.fen().split(' ').slice(0,4).join(' ')){
+   line=[...notation,...line.slice(arrival.ply)];
+  }
+ }catch{
+  // Invalid shared URL prefixes fall back to the stored sequence.
+ }
 }
 function mountStudyStrategy(){
  mountLearning(active,studyEntries,currentStudy,entry=>{
@@ -127,7 +141,7 @@ function renderBranches(){
  if(!host)return;
  host.replaceChildren();
  if(mode!=='line')return;
- const branches=branchesAt(studyEntries,currentStudy,step,researchSide);
+ const branches=branchesAt(studyEntries,{...currentStudy,line},step,researchSide);
  for(const [kind,label] of [['mine','다른 수순'],['opponent','상대의 다른 수순']]){
   const choices=branches.filter(branch=>branch.kind===kind);
   if(!choices.length)continue;
@@ -138,6 +152,7 @@ function renderBranches(){
   button.onclick=()=>showBranches(label,choices);
   host.append(button);
  }
+ if(game.turn()===researchSide)return;
  const destinations=treeTransitions(game,active,currentStudy,researchSide,line[step]);
  if(!destinations.length)return;
  const button=document.createElement('button');
@@ -165,11 +180,20 @@ function showTransitions(label,choices){
  <div class="line-branch-choices">${choices.map((entry,i)=>`<button type="button" data-destination="${i}"><b>${turn}${esc(entry.move)} · ${esc(entry.guide.name)}</b>${entry.preparation?`<small>이어 둘 수 · ${esc(entry.preparation)}</small>`:''}</button>`).join('')}</div>`;
  dialog.querySelectorAll('[data-destination]').forEach(button=>button.onclick=()=>{
   const entry=choices[Number(button.dataset.destination)];
-  const query=new URLSearchParams({side:researchSide,line:entry.index,ply:entry.ply});
   dialog.close();
-  location.hash='opening/'+entry.guide.id+'?'+query.toString();
+  enterTransition({...entry,prefix:[...game.history(),entry.move]});
  });
  dialog.showModal();
+}
+function enterTransition(entry){
+ const query=new URLSearchParams({side:researchSide,line:entry.index,ply:entry.ply,prefix:entry.prefix.join(' ')});
+ location.hash='opening/'+entry.guide.id+'?'+query.toString();
+}
+function enterStructure(choice){
+ setStudy(choice.entry,choice);
+ mountStudyStrategy();
+ setMode('line');
+ go(choice.prefix.length);
 }
 function showBranches(label,choices){
  const dialog=lineDialog();
@@ -208,28 +232,79 @@ function openPlanHelp(){
  if(!dialog){dialog=document.createElement('dialog');dialog.id='plan-help-dialog';dialog.className='plan-help-dialog';dialog.setAttribute('aria-labelledby','plan-help-title');dialog.innerHTML=`<div class="help-heading"><h2 id="plan-help-title">계속할까, 바꿀까?</h2><button class="help-close" aria-label="도움말 닫기" autofocus>×</button></div><div class="help-rules"><section><h3>목표 유지 <small>계획 유지</small></h3><p>상대 수가 내 계획을 막지 않고, 급한 위협도 없을 때.</p></section><section><h3>순서 조정 <small>수의 순서 변경</small></h3><p>목표는 그대로. 먼저 막거나 준비할 일이 생겼을 때.</p></section><section><h3>구조 전환 <small>계획 변경</small></h3><p>중앙이 열리거나 닫혀, 원래 공격이 효과를 잃었을 때.</p></section></div><p class="help-note">위협부터 확인 → 목표가 여전히 유효한지 확인 → 후보 수 비교.</p><p class="help-note">계산은 지금 둘 수를 비교합니다. 다른 수가 더 좋아도 목표까지 바꿔야 한다는 뜻은 아닙니다.</p>`;document.body.append(dialog);dialog.querySelector('.help-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});}
  dialog.showModal();
 }
-function renderResearch(){const history=[...freePrefix,...game.history()],tr=transition(history,currentStudy.guide,line),checks=checklist(game,currentStudy.guide,researchSide),legal=game.isGameOver()?[]:game.moves(),who=game.turn()===researchSide?'내':'상대',current=researchPosition(),advice=responseAdvice(current,currentStudy.guide,researchSide,selectedCase),shown=moveInsight(current.history({verbose:true}).at(-1),currentStudy.guide,researchSide,selectedCase),choice=assessedPlan(choosePlan(current,currentStudy.guide,researchSide,selectedCase,line),[analysisResult,previewBase?.result].find(r=>r?.fen===game.fen()),researchSide,san=>explainCandidate(game.fen(),san,currentStudy.guide,researchSide).text);
- $('#panel-body').innerHTML=`<div class="search-buttons"><button id="calculate" class="primary" ${game.isGameOver()?'disabled':''}>빠른 대응 탐색</button><button id="calculate-deep" class="primary" ${game.isGameOver()?'disabled':''}>깊은 대응 탐색</button></div><p class="small muted current-study-name">기준 수순 · ${esc(currentStudy.label)}</p><p class="small muted search-side" role="status">내 진영: ${researchSide==='w'?'백':'흑'} · ${game.turn()===researchSide?'내 응수 탐색':'상대 '+(game.turn()==='w'?'백':'흑')+'의 수 탐색 — 상대 수를 둔 뒤 내 응수를 탐색하세요.'}</p><div class="research-heading"><h3>상대가 다르게 둔다면?</h3>${canSwitchSide(active)?`<label>내 진영 <select id="research-side" aria-label="연구할 진영"><option value="w" ${researchSide==='w'?'selected':''}>백</option><option value="b" ${researchSide==='b'?'selected':''}>흑</option></select></label>`:''}</div><div class="deviation-status"><b>${esc(tr.title)}</b><p>${esc(tr.detail)}</p>${tr.link?`<a href="#opening/${tr.link}">이 갈래의 핵심 계획 보기 ↗</a>`:''}</div><section class="decision-card choice-${choice.selected}" aria-label="지금 선택할 계획"><div class="decision-top"><small>최근 상대 수: ${esc(advice.opponent)}</small><button id="plan-help" class="help-button" aria-label="계획 판단 기준 보기" aria-haspopup="dialog">?</button></div><div class="choice-options">${[['continue','목표 유지'],['respond','순서 조정'],['switch','새 계획 검토']].map(([id,t])=>`<span class="${choice.selected===id?'chosen-choice':''}">${choice.selected===id?'✓ ':''}${t}</span>`).join('')}</div><h3>${esc(choice.verdict)}</h3><p>${esc(choice.because)}</p><div class="choice-first"><b>${choice.checked?'계산 후 이번 수':'계산으로 확인할 것'}</b><p>${esc(choice.first)}</p>${choice.pvSummary?`<p class="line-text">후속 예시: ${esc(choice.pvSummary)}</p><button id="follow-choice">이 계산 수순 따라가기</button>`:''}${choice.example?`<p class="move-example">계산 후보: <b>${esc(choice.example)}</b> (${game.turn()===researchSide?'내':'상대'} 차례)</p>`:''}</div>${choice.comparisonText?`<p class="comparison-evidence">${esc(choice.comparisonText)}</p>`:''}<details><summary>${choice.checked?'참고 계획':'목표 초안'}</summary><p>${esc(choice.planName)} · ${esc(choice.route.goal)}</p><ul class="essential-plan">${choice.route.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><details><summary>목표와 판단 근거</summary><p><b>목표</b> ${esc(choice.route.goal)}</p><p>${esc(choice.note)}</p>${choice.criteria?`<p>${esc(choice.criteria)}</p>`:''}${choice.theoryReason?`<p>계산 전 관찰: ${esc(choice.theoryReason)}</p>`:''}<p><b>상대 수의 효과</b> ${esc(advice.reason)}</p></details></section><details class="position-checks"><summary>지금 할 일</summary>${checks.map(x=>`<div class="check-item ${x.focus?'focused':''}"><b>${x.focus?'● ':''}${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join('')}</details><div id="analysis-output" aria-live="polite">${game.isGameOver()?`<div class="callout"><strong>${game.isCheckmate()?'체크메이트':game.isStalemate()?'스테일메이트':'무승부'}</strong>종료된 국면입니다.</div>`:'<p class="small muted">후보 0은 엔진 추천, 후보 1부터는 원래 계획을 이어가는 후보입니다.</p>'}</div><div class="research-actions"><button id="free-reset">연구 시작 국면</button>${previewBase?'<button id="preview-back">후보 비교 국면으로</button>':''}</div><details class="compact-detail"><summary>현재 기보 · 계산 범위</summary><p class="line-text">${esc(history.join(' ')||'시작 국면')}</p><p class="small muted">빠른 탐색: 약 4~6초 · 깊은 탐색: 약 18~30초 (엔진 로딩 시간 별도). 상대의 계산 응수 뒤 구조와 평가를 비교합니다. 후속 표시는 최대 8반수이며, 계획 유지 여부는 이번 탐색 범위의 판단입니다.</p><a href="https://lichess.org/analysis/standard/${game.fen().replace(/ /g,'_')}" target="_blank" rel="noopener">더 깊게 분석하기 ↗</a></details>`;
+function renderResearch(){const history=[...freePrefix,...game.history()],tr=transition(history,currentStudy.guide,line),checks=checklist(game,currentStudy.guide,researchSide),legal=game.isGameOver()?[]:game.moves(),who=game.turn()===researchSide?'내':'상대',current=researchPosition(),routes=deviationChoices(current,active,currentStudy,studyEntries,researchSide,line),advice=responseAdvice(current,currentStudy.guide,researchSide,selectedCase),shown=moveInsight(current.history({verbose:true}).at(-1),currentStudy.guide,researchSide,selectedCase),choice=assessedPlan(choosePlan(current,currentStudy.guide,researchSide,selectedCase,line),[analysisResult,previewBase?.result].find(r=>r?.fen===game.fen()),researchSide,san=>explainCandidate(game.fen(),san,currentStudy.guide,researchSide).text);
+ $('#panel-body').innerHTML=`<div class="search-buttons"><button id="calculate" class="primary" ${game.isGameOver()?'disabled':''}>빠른 대응 탐색</button><button id="calculate-deep" class="primary" ${game.isGameOver()?'disabled':''}>깊은 대응 탐색</button></div><p class="small muted current-study-name">기준 수순 · ${esc(currentStudy.label)}</p><p class="small muted search-side" role="status">내 진영: ${researchSide==='w'?'백':'흑'} · ${game.turn()===researchSide?'내 응수 탐색':'상대 '+(game.turn()==='w'?'백':'흑')+'의 수 탐색 — 상대 수를 둔 뒤 내 응수를 탐색하세요.'}</p><div class="research-heading"><h3>상대가 다르게 둔다면?</h3>${canSwitchSide(active)?`<label>내 진영 <select id="research-side" aria-label="연구할 진영"><option value="w" ${researchSide==='w'?'selected':''}>백</option><option value="b" ${researchSide==='b'?'selected':''}>흑</option></select></label>`:''}</div><div class="deviation-status"><b>${routes.length?'이 국면에서 이어갈 도감 수순이 있습니다':esc(tr.title)}</b><p>${routes.length?'후보 1에서 다음 수와 계획을 확인하세요.':esc(tr.detail)}</p></div><div id="analysis-output" aria-live="polite"></div><section class="decision-card choice-${choice.selected}" aria-label="기존 오프닝 계획 점검"><div class="decision-top"><small>${routes.length?'기존 계획 비교 · ':''}최근 상대 수: ${esc(advice.opponent)}</small><button id="plan-help" class="help-button" aria-label="계획 판단 기준 보기" aria-haspopup="dialog">?</button></div><div class="choice-options">${[['continue','목표 유지'],['respond','순서 조정'],['switch','새 계획 검토']].map(([id,t])=>`<span class="${choice.selected===id?'chosen-choice':''}">${choice.selected===id?'✓ ':''}${t}</span>`).join('')}</div><h3>${esc(choice.verdict)}</h3><p>${esc(choice.because)}</p><div class="choice-first"><b>${choice.checked?'계산 후 이번 수':'계산으로 확인할 것'}</b><p>${esc(choice.first)}</p>${choice.pvSummary?`<p class="line-text">후속 예시: ${esc(choice.pvSummary)}</p><button id="follow-choice">이 계산 수순 따라가기</button>`:''}${choice.example?`<p class="move-example">계산 후보: <b>${esc(choice.example)}</b> (${game.turn()===researchSide?'내':'상대'} 차례)</p>`:''}</div>${choice.comparisonText?`<p class="comparison-evidence">${esc(choice.comparisonText)}</p>`:''}<details><summary>${choice.checked?'참고 계획':'목표 초안'}</summary><p>${esc(choice.planName)} · ${esc(choice.route.goal)}</p><ul class="essential-plan">${choice.route.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><details><summary>목표와 판단 근거</summary><p><b>목표</b> ${esc(choice.route.goal)}</p><p>${esc(choice.note)}</p>${choice.criteria?`<p>${esc(choice.criteria)}</p>`:''}${choice.theoryReason?`<p>계산 전 관찰: ${esc(choice.theoryReason)}</p>`:''}<p><b>상대 수의 효과</b> ${esc(advice.reason)}</p></details></section><details class="position-checks"><summary>지금 할 일</summary>${checks.map(x=>`<div class="check-item ${x.focus?'focused':''}"><b>${x.focus?'● ':''}${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join('')}</details><div class="research-actions"><button id="free-reset">연구 시작 국면</button>${previewBase?'<button id="preview-back">후보 비교 국면으로</button>':''}</div><details class="compact-detail"><summary>현재 기보 · 계산 범위</summary><p class="line-text">${esc(history.join(' ')||'시작 국면')}</p><p class="small muted">빠른 탐색: 약 4~6초 · 깊은 탐색: 약 18~30초 (엔진 로딩 시간 별도). 상대의 계산 응수 뒤 구조와 평가를 비교합니다. 후속 표시는 최대 8반수이며, 계획 유지 여부는 이번 탐색 범위의 판단입니다.</p><a href="https://lichess.org/analysis/standard/${game.fen().replace(/ /g,'_')}" target="_blank" rel="noopener">더 깊게 분석하기 ↗</a></details>`;
  $('#plan-help').onclick=openPlanHelp;
  if($('#research-side'))$('#research-side').onchange=e=>setPlayingSide(e.target.value);$('#calculate').onclick=()=>calculate('fast');$('#calculate-deep').onclick=()=>calculate('deep');
 
  $('#free-reset').onclick=()=>seekResearch(0);if($('#preview-back'))$('#preview-back').onclick=()=>{const base=previewBase;cancelAnalysis();game=study.restore(base.snapshot);previewBase=null;analysisResult=base.result;last=game.history({verbose:true}).at(-1)||null;selected=null;renderBoard();renderPanel();};
- if(previewBase)showAnalysis(previewBase.result);else if(analysisResult?.fen===game.fen())showAnalysis(analysisResult);if($('#follow-choice'))$('#follow-choice').onclick=()=>$('#analysis-output [data-pv="1"]')?.click();
+ showAnalysis(previewBase?.result ?? analysisResult,routes);
+ if($('#follow-choice'))$('#follow-choice').onclick=()=>{
+  const button=[...document.querySelectorAll('#analysis-output [data-pv]')].find(b=>b.dataset.san===choice.example&&b.dataset.kind==='plan')
+   ?? [...document.querySelectorAll('#analysis-output [data-pv]')].find(b=>b.dataset.san===choice.example&&b.dataset.kind==='engine');
+  button?.click();
+ };
 }
 function calculate(searchMode='fast'){
  previewBase=null;cancelAnalysis();renderBoard();renderResearch();const id=request,fen=game.fen();
  const buttons=[$('#calculate'),$('#calculate-deep')];buttons.forEach(b=>b.disabled=true);
- $('#analysis-output').innerHTML='<p role="status">'+(searchMode==='deep'?'깊은 대응 탐색 중 · 약 18~30초':'빠른 대응 탐색 중 · 약 4~6초')+'</p>';
- try{worker=new Worker(new URL('./analysis-worker.js?v=20261201-plan2',import.meta.url),{type:'module'});
- worker.onmessage=({data})=>{if(data.id!==request||mode!=='free'||game.fen()!==data.fen)return;if(data.phase){$('#analysis-output').innerHTML='<p role="status">원래 구조를 이어가는 추가 후보와 상대의 강한 응수를 비교 중…</p>';return;}worker?.terminate();worker=null;buttons.forEach(b=>b.disabled=false);if(data.error){$('#analysis-output').textContent=data.error;return;}analysisResult=data;renderResearch();};
- worker.onerror=()=>{worker?.terminate();worker=null;if(id!==request)return;buttons.forEach(b=>b.disabled=false);$('#analysis-output').textContent='계산을 시작하지 못했습니다. 다시 시도하세요.';};
+ $('#analysis-output').insertAdjacentHTML('afterbegin','<p id="search-progress" role="status">'+(searchMode==='deep'?'깊은 대응 탐색 중 · 약 18~30초':'빠른 대응 탐색 중 · 약 4~6초')+'</p>');
+ try{worker=new Worker(new URL('./analysis-worker.js?v=20261202-response',import.meta.url),{type:'module'});
+ worker.onmessage=({data})=>{if(data.id!==request||mode!=='free'||game.fen()!==data.fen)return;if(data.phase){$('#search-progress').textContent='원래 구조를 이어가는 추가 후보와 상대의 강한 응수를 비교 중…';return;}worker?.terminate();worker=null;buttons.forEach(b=>b.disabled=false);if(data.error){$('#search-progress').textContent=data.error;return;}analysisResult=data;renderResearch();};
+ worker.onerror=()=>{worker?.terminate();worker=null;if(id!==request)return;buttons.forEach(b=>b.disabled=false);$('#search-progress').textContent='계산을 시작하지 못했습니다. 다시 시도하세요.';};
  const current=researchPosition(),p=choosePlan(current,currentStudy.guide,researchSide,selectedCase,line);
  worker.postMessage({id,fen,history:[...freePrefix,...game.history()],searchMode,planMove:p.example,context:planContext(selectedCase.line,researchSide,freePrefix.length+game.history().length,selectedCase.plans[researchSide==='w'?0:1][6],selectedCase.plans[researchSide==='w'?0:1][2],openingRoadmap(currentStudy.guide,selectedCase,researchSide),currentStudy.guide.name)});
- }catch{buttons.forEach(b=>b.disabled=false);$('#analysis-output').textContent='이 브라우저에서 계산 기능을 사용할 수 없습니다.';}
+ }catch{buttons.forEach(b=>b.disabled=false);$('#search-progress').textContent='이 브라우저에서 계산 기능을 사용할 수 없습니다.';}
 }
 function ownScore(x,result){return scoreText(result.fen.split(' ')[1]===researchSide?x:{...x,score:-x.score});}
-function showAnalysis(result){const root=$('#analysis-output');if(!root||(result.fen!==game.fen()&&previewBase?.result!==result))return;root.innerHTML=`<div class="analysis-meta">${previewBase?`후보 ${previewBase.index} 재생 중 · 계산 기준 국면의 결과<br>`:""}${esc(result.engine||'Stockfish')} · ${result.searchMode==='deep'?'깊은 탐색':'빠른 탐색'} · ${result.fen.split(' ')[1]===researchSide?'내 응수':'상대 수'} · 탐색 깊이 ${result.depth} · ${result.nodes.toLocaleString()}노드</div>${!result.candidates.length?(result.terminal?'<p>종료된 국면입니다. 더 둘 수 없습니다.</p>':'<p>이 시간 안에 비교 가능한 후보를 완성하지 못했습니다. 다시 계산해 보세요.</p>'):result.candidates.map((x,i)=>{const e=explainCandidate(result.fen,x.san,currentStudy.guide,researchSide);return `<div class="candidate"><div><b>비교 후보 ${i} ${i===0?'(엔진의 계산 추천 · '+(result.fen.split(' ')[1]===researchSide?'내 응수':'상대 수')+')':x.role==='fallback'?'(엔진 추천 반복)':'(오프닝 계획 연결)'} · ${esc(x.san)}</b><button data-pv="${i}">수순 확인</button></div><p>${esc(e.text)}</p>${i>0?`<p class="continuation-note">${esc(x.role==='fallback'?result.continuation?.status==='opponent'?'상대의 최선 응수를 가정합니다. 내 계획은 응수 뒤 다시 확인하세요.':result.continuation?.status==='pending'?'비교 미완료 · 깊은 탐색으로 재확인하세요.':'유지 조건을 만족한 후보를 찾지 못해 후보 0을 반복합니다. 새 계획을 검토하세요.':x.continuity?.castle?'같은 목표를 다른 순서로 준비 · 캐슬링 먼저':x.continuity?.prepares?'같은 목표를 다른 순서로 준비 · 전개 먼저':'상대의 계산 응수 뒤 원래 구조와 계획 연결')}</p>`:''}<p class="candidate-score">${ownScore(x,result)} · 깊이 ${x.depth||0} · 내 진영 ${researchSide==='w'?'백':'흑'} 기준</p><small>${esc(e.relation)}</small><div class="pv">${x.pv.map((m,j)=>`<button data-candidate="${i}" data-ply="${j+1}" aria-label="후보 ${i} ${j+1}반수까지 보기">${j+1}. ${esc(m)}</button>`).join('<span> → </span>')}</div></div>`;}).join('')}<p class="small muted">+는 선택한 내 진영에 유리하고, −는 불리하다는 뜻입니다. 수순은 이전·다음으로 확인하세요. 계산은 시간 제한이 있습니다.</p>`;
- const play=(i,n)=>{const snapshot=previewBase?.result===result?previewBase.snapshot:study.snapshot();cancelAnalysis();study.restore(snapshot);previewBase={snapshot,result,index:i};game=study.variation(result.candidates[i].pv,n);last=game.history({verbose:true}).at(-1)||null;selected=null;renderBoard();renderPanel();};root.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>play(+b.dataset.pv,1));root.querySelectorAll('[data-ply]').forEach(b=>b.onclick=()=>play(+b.dataset.candidate,+b.dataset.ply));}
+function showAnalysis(result,routes){
+ const root=$('#analysis-output');
+ if(!root)return;
+ const base=previewBase;
+ if(result?.fen!==game.fen()&&base?.result!==result)result=null;
+ const fen=base?.fen??game.fen();
+ const candidates=base?.candidates??responseCandidates(fen,routes,result);
+ const labels={transition:researchSide==='w'?'오프닝 전환':'디펜스 전환',structure:'구조 변경',plan:'오프닝 계획 연결',engine:'엔진의 계산 추천'};
+ if(!candidates.length){
+  root.innerHTML=game.isGameOver()?'<p>종료된 국면입니다.</p>':result?'<p>이번 계산에서 완성된 후보가 없습니다.</p>':'';
+  return;
+ }
+ const meta=result?`${esc(result.engine||'Stockfish')} · ${result.searchMode==='deep'?'깊은 탐색':'빠른 탐색'} · 깊이 ${result.depth} · ${result.nodes.toLocaleString()}노드`:'';
+ root.innerHTML=`<div class="analysis-meta">${base?`후보 ${base.index+1} 따라가는 중<br>`:''}${meta}</div>`+
+ candidates.map((candidate,i)=>{
+  const {kind,san,pv,destination}=candidate;
+  const guide=destination?.entry.guide??currentStudy.guide;
+  const explanation=explainCandidate(fen,san,guide,researchSide);
+  const detail=destination?`${destination.kind==='transition'?guide.name+' · ':''}${destination.entry.label} · 도감 수순`:
+   kind==='plan'?(candidate.continuity?.castle?'캐슬링을 먼저 하고 원래 목표를 준비합니다.':candidate.continuity?.prepares?'전개를 먼저 하고 원래 목표를 준비합니다.':'상대의 계산 응수 뒤에도 원래 구조와 계획을 이어갑니다.'):'';
+  const openLabel=kind==='structure'?'이 구조로 진행':labels[kind];
+  return `<article class="candidate"><div class="candidate-heading">
+   <b>비교 후보 ${i+1} · ${esc(san)} <span class="candidate-kind kind-${kind}">${labels[kind]}</span></b>
+   <div class="candidate-actions">${destination?`<button data-open-candidate="${i}">${openLabel}</button>`:''}
+   <button data-pv="${i}" data-san="${esc(san)}" data-kind="${kind}">수순 확인</button></div></div>
+   ${detail?`<p class="continuation-note">${esc(detail)}</p>`:''}<p>${esc(explanation.text)}</p>
+   ${result&&!destination?`<p class="candidate-score">${ownScore(candidate,result)} · 깊이 ${candidate.depth||0} · 내 진영 기준</p>`:''}
+   <div class="pv">${pv.map((move,j)=>`<button data-candidate="${i}" data-ply="${j+1}" aria-label="후보 ${i+1} ${j+1}반수까지 보기">${j+1}. ${esc(move)}</button>`).join('<span> → </span>')}</div></article>`;
+ }).join('');
+ const play=(i,n)=>{
+  const snapshot=base?.snapshot??study.snapshot();
+  cancelAnalysis();
+  study.restore(snapshot);
+  previewBase={snapshot,result,index:i,fen,candidates};
+  game=study.variation(candidates[i].pv,n);
+  last=game.history({verbose:true}).at(-1)||null;
+  selected=null;
+  renderBoard();
+  renderPanel();
+ };
+ root.querySelectorAll('[data-pv]').forEach(button=>button.onclick=()=>play(+button.dataset.pv,1));
+ root.querySelectorAll('[data-ply]').forEach(button=>button.onclick=()=>play(+button.dataset.candidate,+button.dataset.ply));
+ root.querySelectorAll('[data-open-candidate]').forEach(button=>button.onclick=()=>{
+  const destination=candidates[+button.dataset.openCandidate].destination;
+  if(destination.kind==='transition')enterTransition(destination);
+  else enterStructure(destination);
+ });
+}
 
 function library(initial=''){document.title='오프닝 도감 · 오프닝 아틀라스';$('#main').innerHTML=`<div class="eyebrow">A SMALLER REPERTOIRE</div><h1>핵심 오프닝 ${guides.length}개</h1><p class="subtitle">목적을 이해하고, 다른 수에도 계획을 이어가는 연습.</p><details class="compact-detail"><summary>어떤 오프닝을 남겼나요?</summary><p>${ratingPolicy}</p><p class="small muted">${removed.length}개 가이드를 제외했습니다. 평가가 엇갈린 오프닝은 유지하며, 세부 수순 전체 목록은 제공하지 않습니다.</p></details><div class="filter-row"><input id="filter-query" aria-label="도감 검색" placeholder="이름 또는 수순 검색" value="${esc(initial)}"><select id="filter-category" aria-label="상황 선택"><option value="">모든 상황</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="cards" id="library-results"></div>`;function draw(){const gs=guides.filter(g=>matches(g,$('#filter-query').value)&&(!$('#filter-category').value||g.category===$('#filter-category').value));$('#library-results').innerHTML=gs.map(g=>`<a class="card" href="#opening/${g.id}"><span class="badge neutral">${esc(g.category)}</span><h3>${esc(g.name)} <span class="opening-side">(${sideTitle(g)})</span></h3><p>${esc(lessons[g.id].summary)}</p><footer>${esc(g.level)} · ${done.includes(g.id)?'✓ 연습 완료':esc(g.style)}</footer></a>`).join('')||'<div class="empty">일치하는 오프닝이 없습니다.</div>';}$('#filter-query').oninput=draw;$('#filter-category').onchange=draw;draw();}
 function compare(){document.title='출처별 평가 · 오프닝 아틀라스';$('#main').innerHTML=`<h1>출처별 평가</h1><p class="subtitle">학습 목록에 남긴 ${guides.length}개만 비교합니다.</p><details class="compact-detail"><summary>선정 기준과 척도 차이</summary><p>${ratingPolicy}</p><p>히카루·고담의 상위 세 구간은 유지, Really, Bro·Tricks Only·Garbage는 제외 구간으로 사용합니다. 객관적 강함의 순위가 아닙니다.</p></details><div class="table-wrap"><table><thead><tr><th>오프닝</th><th>체스프릭</th><th>히카루·고담</th></tr></thead><tbody>${guides.map(g=>`<tr><td><a href="#opening/${g.id}">${esc(g.name)}</a><small class="muted"> · ${esc(g.category)}</small></td><td>${esc(g.cf)}</td><td>${esc(g.hk)}</td></tr>`).join('')}</tbody></table></div>`;}
@@ -241,10 +316,10 @@ function treePage(side){
  document.title=title+' · 오프닝 아틀라스';
  $('#main').innerHTML=`<h1>${title}</h1><figure class="opening-tree"><a href="./assets/${image}" target="_blank" rel="noopener" aria-label="${title} 크게 보기"><img src="./assets/${image}" alt="${title} · 대표 수순과 검증된 전환"></a><figcaption>이미지를 누르면 크게 볼 수 있습니다.</figcaption></figure>`;
 }
-function route(){const hash=decodeURIComponent(location.hash.slice(1)||'home');disposeHome?.();disposeHome=null;stop();cancelAnalysis();active=null;setMenu(false,false);document.body.classList.toggle('home-view',hash==='home');if(hash==='home'){disposeHome=mountHome(g=>mountPurpose(g));}else if(hash.startsWith('opening/')){const [id,query]=hash.slice(8).split('?');
+function route(){const hash=location.hash.slice(1)||'home';disposeHome?.();disposeHome=null;stop();cancelAnalysis();active=null;setMenu(false,false);document.body.classList.toggle('home-view',hash==='home');if(hash==='home'){disposeHome=mountHome(g=>mountPurpose(g));}else if(hash.startsWith('opening/')){const [id,query]=hash.slice(8).split('?');
  const params=new URLSearchParams(query),side=params.get('side');
  const index=Number(params.get('line')),ply=Number(params.get('ply'));
  const g=guides.find(g=>g.id===id);
- const arrival=(side==='w'||side==='b')&&Number.isInteger(index)&&index>=0&&Number.isInteger(ply)&&ply>=0?{side,index,ply}:null;
+ const arrival=(side==='w'||side==='b')&&Number.isInteger(index)&&index>=0&&Number.isInteger(ply)&&ply>=0?{side,index,ply,prefix:params.get('prefix')?.split(' ').filter(Boolean)}:null;
  if(g)opening(g,arrival);else{library();toast('선정 기준에서 제외된 오프닝입니다. 남긴 목록을 확인하세요.');}}else if(hash==='strategy-compare'){strategyCompare();document.title='전략 비교 · 오프닝 아틀라스';}else if(hash==='compare')compare();else if(hash==='sources'){$('#main').innerHTML=sourceNotes(sources);}else if(hash==='saved')savedPage();else if(hash==='opening-tree')treePage('w');else if(hash==='defense-tree')treePage('b');else if(hash==='principles')principles();else library();if(hash!=='home')mountPurpose(active);sidebar();document.querySelectorAll('.drawer-nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+hash||(a.hash==='#library'&&active)));window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);route();
