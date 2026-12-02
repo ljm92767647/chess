@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import {Chess} from '../dist/chess.js';
 import {guides as allGuides} from '../dist/guides.js';
 import {guides,removed,isIncluded} from '../dist/catalog.js';
-import {guideBranch} from '../dist/guide-branches.js';
 import {purposes,directions,profile} from '../dist/purposes.js';
 import {boardFacts,transition,checklist,explainCandidate,decisionGuide} from '../dist/coach.js';
 import {ResearchLine} from '../dist/research.js';
@@ -36,30 +35,7 @@ const checking=new Chess('4k3/8/8/8/8/8/4r3/4K3 w - - 0 1');
 assert.equal(choosePlan(checking,italian,'w').verdict,'체크 해소 먼저');
 const frenchGuide=guides.find(g=>g.id==='french'),exchange=new Chess();for(const san of ['e4','e6','d4','d5','exd5'])exchange.move(san);
 assert.equal(choosePlan(exchange,frenchGuide,'b').kind,'switch');assert.equal(choosePlan(exchange,frenchGuide,'b').newGuide.id,'french-exchange');
-assert.equal(guideBranch(exchange,frenchGuide)?.guide.id,'french-exchange');
-const branchGame = sequence => {
- const game = new Chess();
- for(const move of sequence.split(' ')) game.move(move);
- return game;
-};
-for(const [from, sequence, target, ply] of [
- ['caro','e4 c6 d4 d5 e5','caro-advance',5],
- ['caro-exchange','e4 c6 Nc3 d5 d4','caro',5],
- ['sicilian','e4 c5 c3','alapin',3],
- ['sicilian-najdorf','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6','sicilian-dragon',10],
- ['french','e4 e6 d4 c5 Nf3 cxd4 Nxd4 Nf6 Nc3 Nc6','sicilian-four',10],
- ['sicilian','e4 c5 c3 e6 d4 d5 e5','french-advance',7],
-]){
- const game=branchGame(sequence);
- const branch=guideBranch(game,guides.find(g=>g.id===from));
- assert.equal(branch?.guide.id,target);
- assert.equal(branch.ply,ply);
- const targetGame=branchGame(branch.guide.line.split(' ').slice(0,ply).join(' '));
- assert.deepEqual(game.fen().split(' ').slice(0,4),targetGame.fen().split(' ').slice(0,4));
-}
-assert.equal(guideBranch(branchGame('e4 e5 Nf3 Nf6'),italian),undefined);
 assert.equal(transition(['e4','e5','Nf3','Nf6'],italian).link,null);
-assert.equal(guideBranch(branchGame('e4 c5'),guides.find(g=>g.id==='petrov')),undefined);
 assert(openingRoadmap(frenchGuide).gain.includes('c8'));
 assert.equal(transition(['e4','e5','Nf3','Nf6'],italian).title,'대표 수순과 다른 국면');
 assert.equal(transition(['e4','e5','Nf3'],italian).title,'대표 수순 안에서 진행 중');

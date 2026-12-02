@@ -1,4 +1,3 @@
-import { guideBranch } from './guide-branches.js';
 import { standaloneGuides } from './catalog.js?v=20261202-branches';
 import {guides as allGuides} from './guides.js';
 import {lessons,position,moves} from './lessons.js';
@@ -12,14 +11,12 @@ export function choosePlan(c,g,side,studyCase=lessons[g.id].cases[0],reference=m
  const at=history.findIndex((m,i)=>reference[i]!==m),prefix=at<0;
  let nextGuide=g,nextCase=studyCase,kind='continue',verdict='그대로 진행',because='원래 배치를 막는 변화가 아직 확인되지 않았습니다.',first=original.steps[0];
  const alternatives=at<0?[]:allGuides.filter(x=>x.id!==g.id&&!standaloneGuides.has(x.id)&&!standaloneGuides.has(g.id)&&lessons[x.id]).map(x=>({g:x,line:moves(x.line)})).filter(x=>{const n=Math.min(history.length,x.line.length);return n>=Math.max(4,at+1)&&history.slice(0,n).every((m,i)=>m===x.line[i]);}).sort((a,b)=>Math.min(history.length,b.line.length)-Math.min(history.length,a.line.length));
- const connected = guideBranch(c,g);
- const branch=connected ? {g:connected.guide} : alternatives[0];
+ const branch=alternatives[0];
  const shape=lessons[g.id].cases.find(s=>s!==studyCase&&pawnKey(position(s.line))===pawnKey(c)&&pawnKey(position(s.line))!==pawnKey(position(studyCase.line)));
- if(branch){nextGuide=branch.g;nextCase=lessons[nextGuide.id].cases[0];kind='switch';verdict='새 계획으로 전환';because=connected ? nextGuide.name + ' 대표 수순과 같은 국면입니다. 이 갈래의 계획을 확인하세요.' : `${Math.floor(at/2)+1}수 ${at%2?'흑':'백'} ${history[at]}로 ${nextGuide.name} 수순에 들어갔습니다. ${g.name}의 수순을 이어서 강요하지 않습니다.`;}
+ if(branch){nextGuide=branch.g;nextCase=lessons[nextGuide.id].cases[0];kind='switch';verdict='새 계획으로 전환';because=`${Math.floor(at/2)+1}수 ${at%2?'흑':'백'} ${history[at]}로 ${nextGuide.name} 수순에 들어갔습니다. ${g.name}의 수순을 이어서 강요하지 않습니다.`;}
  else if(shape){nextCase=shape;kind='switch';verdict='새 계획으로 전환';because=`폰 배치가 ‘${shape.label}’ 예시와 같습니다. 기존 예시의 폰 돌파 대신 이 구조의 계획을 사용합니다.`;}
  const route=openingRoadmap(nextGuide,nextCase,side),path=moves(nextCase.line);
  let example=history.length<path.length&&history.every((m,i)=>path[i]===m)&&c.moves().includes(path[history.length])?path[history.length]:null;
- if(connected)example=path[connected.ply]??null;
  if(kind==='continue'&&!example&&history.length<reference.length&&c.moves().includes(reference[history.length]))example=reference[history.length];
  if(nextGuide.id==='italian'&&side==='w'&&c.get('c1')?.type==='b'&&c.attackers('g5','b').some(s=>c.get(s).type==='p')){
   route.steps[0]=(c.get('d2')?.type==='p'?'d3로 길을 연 뒤 ':'')+'c1 비숍을 e3 방향으로 전개';
