@@ -2,7 +2,7 @@
    ATLAS — 시작 페이지 · 레이아웃 정리 · 중복 제거
    기존 app.js 동작은 그대로 두고 렌더 결과만 다듬는다.
    =========================================================== */
-import {guides} from './catalog.js';
+import {guides,standaloneGuides} from './catalog.js?v=20261202-branches';
 import {lessons} from './lessons.js';
 import {profile, purposes, directions} from './purposes.js';
 import {annotations} from './move-reasons.js';
@@ -222,9 +222,9 @@ function terms(){
 /* 다음에 볼 것 */
 function next(g){
   const main = document.getElementById('main');
-  if (!main || main.querySelector('.atlas-next')) return;
+  if (!main || standaloneGuides.has(g.id) || main.querySelector('.atlas-next')) return;
   const base = lessons[g.id]?.base;
-  const near = guides.filter(x => x.id !== g.id &&
+  const near = guides.filter(x => x.id !== g.id && !standaloneGuides.has(x.id) &&
     (lessons[x.id]?.base === base || x.category === g.category)).slice(0, 3);
   if (!near.length) return;
   const el = document.createElement('section');

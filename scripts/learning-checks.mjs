@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {Chess} from '../dist/chess.js';
 import {guides as allGuides} from '../dist/guides.js';
 import {guides,removed,isIncluded} from '../dist/catalog.js';
+import {guideBranch} from '../dist/guide-branches.js';
 import {purposes,directions,profile} from '../dist/purposes.js';
 import {boardFacts,transition,checklist,explainCandidate,decisionGuide} from '../dist/coach.js';
 import {ResearchLine} from '../dist/research.js';
@@ -12,7 +13,7 @@ import {openingRoadmap,roadmapIds} from '../dist/roadmap.js';
 import {choosePlan} from '../dist/plan-choice.js';
 import {comparePlan,mergePlanSearch,assessedPlan} from '../dist/plan-analysis.js';
 import {replay,parseInfo,toCandidate,collectResult} from '../dist/uci.js';
-assert.equal(guides.length,49);assert.equal(removed.length,25);
+assert.equal(guides.length,53);assert.equal(removed.length,21);
 assert(!isIncluded({cf:'C',hk:'—'}));assert(!isIncluded({cf:'—',hk:'Tricks Only'}));assert(!isIncluded({cf:'D',hk:'Really, Bro'}));assert(!isIncluded({cf:'—',hk:'—'}));
 assert(isIncluded({cf:'C',hk:'Unbreakable'}));assert(isIncluded({cf:'S',hk:'Garbage'}));assert(isIncluded({cf:'—',hk:'Legit'}));
 for(const g of guides){const p=profile(g);assert(p.focus.length>=2&&p.focus.every(id=>purposes.some(x=>x[0]===id)),g.id);assert(p.paths.length&&p.paths.every(id=>directions.some(x=>x[0]===id)),g.id);}
@@ -23,7 +24,7 @@ const continuation=new Chess();for(const san of ['e4','e5','Nf3','Nc6'])continua
 assert.equal(choosePlan(continuation,italian,'w').kind,'continue');
 continuation.undo();continuation.move('Nf6');
 const petrovChoice=choosePlan(continuation,italian,'w');
-assert.equal(petrovChoice.kind,'switch');assert.equal(petrovChoice.newGuide.id,'petrov');assert.equal(petrovChoice.example,'Nxe5');
+assert.equal(petrovChoice.newGuide,null);
 const quietDeviation=new Chess();for(const san of ['e4','e5','Nf3','Nc6','Bc4','h6'])quietDeviation.move(san);
 assert.equal(choosePlan(quietDeviation,italian,'w').kind,'continue');
 assert.equal(choosePlan(quietDeviation,italian,'w').example,'c3');
@@ -35,8 +36,32 @@ const checking=new Chess('4k3/8/8/8/8/8/4r3/4K3 w - - 0 1');
 assert.equal(choosePlan(checking,italian,'w').verdict,'체크 해소 먼저');
 const frenchGuide=guides.find(g=>g.id==='french'),exchange=new Chess();for(const san of ['e4','e6','d4','d5','exd5'])exchange.move(san);
 assert.equal(choosePlan(exchange,frenchGuide,'b').kind,'switch');assert.equal(choosePlan(exchange,frenchGuide,'b').newGuide.id,'french-exchange');
+assert.equal(guideBranch(exchange,frenchGuide)?.guide.id,'french-exchange');
+const branchGame = sequence => {
+ const game = new Chess();
+ for(const move of sequence.split(' ')) game.move(move);
+ return game;
+};
+for(const [from, sequence, target, ply] of [
+ ['caro','e4 c6 d4 d5 e5','caro-advance',5],
+ ['caro-exchange','e4 c6 Nc3 d5 d4','caro',5],
+ ['sicilian','e4 c5 c3','alapin',3],
+ ['sicilian-najdorf','e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6','sicilian-dragon',10],
+ ['french','e4 e6 d4 c5 Nf3 cxd4 Nxd4 Nf6 Nc3 Nc6','sicilian-four',10],
+ ['sicilian','e4 c5 c3 e6 d4 d5 e5','french-advance',7],
+]){
+ const game=branchGame(sequence);
+ const branch=guideBranch(game,guides.find(g=>g.id===from));
+ assert.equal(branch?.guide.id,target);
+ assert.equal(branch.ply,ply);
+ const targetGame=branchGame(branch.guide.line.split(' ').slice(0,ply).join(' '));
+ assert.deepEqual(game.fen().split(' ').slice(0,4),targetGame.fen().split(' ').slice(0,4));
+}
+assert.equal(guideBranch(branchGame('e4 e5 Nf3 Nf6'),italian),undefined);
+assert.equal(transition(['e4','e5','Nf3','Nf6'],italian).link,null);
+assert.equal(guideBranch(branchGame('e4 c5'),guides.find(g=>g.id==='petrov')),undefined);
 assert(openingRoadmap(frenchGuide).gain.includes('c8'));
-assert.equal(transition(['e4','e5','Nf3','Nf6'],italian).title,'다른 갈래: 페트로프 디펜스');
+assert.equal(transition(['e4','e5','Nf3','Nf6'],italian).title,'대표 수순과 다른 국면');
 assert.equal(transition(['e4','e5','Nf3'],italian).title,'대표 수순 안에서 진행 중');
 assert.equal(transition(['e4','e5','Nf3','Nc6','Bc4','h6'],italian).title,'대표 수순과 다른 국면');
 const c=new Chess();for(const m of ['e4','e5','Nf3','Nf6'])c.move(m);

@@ -2,7 +2,8 @@ import {guides as allGuides} from './guides.js';
 
 // The sources have different scales. This is an explicit catalogue cutoff,
 // not a conversion of their ratings or an objective strength score.
-export const ratingPolicy='평가가 있는 출처 중 하나라도 B 이상이면 유지합니다. 체스프릭 S/A/B, 히카루·고담 Legendary/Unbreakable/Legit가 유지 기준입니다. C 이하만 있거나 두 출처 모두 미평가이면 제외합니다.';
-export function isIncluded(g){return ['S','A','B'].includes(g.cf)||['Legendary','Unbreakable','Legit'].includes(g.hk);}
+export const standaloneGuides = new Set(['petrov', 'philidor', 'slav', 'qga']);
+export const ratingPolicy='기본 선정 기준은 체스프릭 S/A/B 또는 히카루·고담 Legendary/Unbreakable/Legit입니다. 페트로프·필리도어·슬라브·퀸즈 갬빗 수락은 자주 만나는 분기를 공부하기 위한 별도 가이드입니다.';
+export function isIncluded(g){return standaloneGuides.has(g.id)||['S','A','B'].includes(g.cf)||['Legendary','Unbreakable','Legit'].includes(g.hk);}
 export const guides=allGuides.filter(isIncluded);
 export const removed=allGuides.filter(g=>!isIncluded(g));

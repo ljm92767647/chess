@@ -1,6 +1,6 @@
 import {Chess} from './chess.js';
 import {guides as allGuides} from './guides.js';
-import {guides} from './catalog.js';
+import {guides,standaloneGuides} from './catalog.js?v=20261202-branches';
 import {profile,purposes} from './purposes.js';
 import {lessons,position} from './lessons.js';
 const center=['d4','e4','d5','e5'];
@@ -25,7 +25,7 @@ export function decisionGuide(c,side,startFen){
  ]};
 }
 export function boardFacts(c,side){const enemy=other(side),home=side==='w'?'1':'8',pieces=c.board().flat().filter(Boolean),own=pieces.filter(p=>p.color===side),king=own.find(p=>p.type==='k'),undeveloped=own.filter(p=>['n','b'].includes(p.type)&&p.square[1]===home).map(p=>p.square),centralPawns=own.filter(p=>p.type==='p'&&['c','d','e','f'].includes(p.square[0])).map(p=>p.square),control=center.filter(s=>c.isAttacked(s,side)),attacked=own.filter(p=>p.type!=='k'&&c.isAttacked(p.square,enemy)).map(p=>p.square),closed=['d','e'].filter(f=>{for(let r=2;r<=6;r++){const a=c.get(f+r),b=c.get(f+(r+1));if(a?.type==='p'&&a.color==='w'&&b?.type==='p'&&b.color==='b')return true;}return false;});return {king:king.square,kingAttacked:c.isAttacked(king.square,enemy),undeveloped,centralPawns,control,attacked,closed};}
-export function transition(history,g,reference){const expected=reference||g.line.split(' '),at=history.findIndex((m,i)=>expected[i]!==m);if(at<0)return {title:'대표 수순 안에서 진행 중',detail:'같은 수순이어도 상대의 위협을 먼저 확인하세요.'};const eligible=allGuides.filter(x=>x.id!==g.id&&history.length>=3&&history.every((m,i)=>x.line.split(' ')[i]===m));const match=eligible.sort((a,b)=>a.line.split(' ').length-b.line.split(' ').length)[0];return {title:match?'다른 갈래: '+match.name:'대표 수순과 다른 국면',detail:`${Math.floor(at/2)+1}수 ${at%2?'흑':'백'} ${history[at]}부터 달라졌습니다. ${match?'중앙과 기물의 역할을 새 갈래에 맞춰 다시 봅니다.':'정석을 벗어난 것만으로 실수는 아닙니다. 위협 → 중앙 → 전개 → 킹 안전 순서로 판단하세요.'}`,link:match&&guides.some(x=>x.id===match.id)?match.id:null};}
+export function transition(history,g,reference){const expected=reference||g.line.split(' '),at=history.findIndex((m,i)=>expected[i]!==m);if(at<0)return {title:'대표 수순 안에서 진행 중',detail:'같은 수순이어도 상대의 위협을 먼저 확인하세요.'};const eligible=allGuides.filter(x=>x.id!==g.id&&!standaloneGuides.has(x.id)&&!standaloneGuides.has(g.id)&&history.length>=3&&history.every((m,i)=>x.line.split(' ')[i]===m));const match=eligible.sort((a,b)=>a.line.split(' ').length-b.line.split(' ').length)[0];return {title:match?'다른 갈래: '+match.name:'대표 수순과 다른 국면',detail:`${Math.floor(at/2)+1}수 ${at%2?'흑':'백'} ${history[at]}부터 달라졌습니다. ${match?'중앙과 기물의 역할을 새 갈래에 맞춰 다시 봅니다.':'정석을 벗어난 것만으로 실수는 아닙니다. 위협 → 중앙 → 전개 → 킹 안전 순서로 판단하세요.'}`,link:match&&guides.some(x=>x.id===match.id)?match.id:null};}
 export function checklist(c,g,side){const f=boardFacts(c,side),captures=c.moves({verbose:true}).filter(m=>m.captured).map(m=>m.san);return [
  {id:'king',title:'킹 지키기',text:f.kingAttacked?'체크입니다. 먼저 막으세요.':`킹은 ${f.king}. 중앙을 열기 전에 안전한지 보세요.`},
  {id:'center',title:'중앙 다루기',text:f.closed.length?`${f.closed.join('·')}줄의 폰이 맞막혔습니다. 말을 준비한 뒤 폰으로 길을 여세요.`:`내가 공격하는 중앙 칸: ${f.control.join('·')||'없음'}. 폰 교환 뒤 생길 길을 보세요.`},
