@@ -1,8 +1,8 @@
 import {canSwitchSide,sideName} from './playing-side.js';
-import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
+import {openingRoadmap} from './roadmap.js?v=20261202-branches';
 import {profile} from './purposes.js?v=20261202-vienna';
-import {lessons,position,pawnFacts,theorySources} from './lessons.js?v=20261202-vienna';
-import {guides,ratingPolicy} from './catalog.js?v=20261202-four-guides';
+import {lessons,position,pawnFacts,theorySources} from './lessons.js?v=20261202-branches';
+import {guides,ratingPolicy} from './catalog.js?v=20261202-branches';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function miniBoard(c,label,side='w'){
  const ranks=side==='b'?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
@@ -13,7 +13,9 @@ const featuredStructures = { french:'위나워', caro:'파노프', 'caro-exchang
 export function strategyCases(guide) {
   const cases = lessons[guide.id].cases;
   const featured = featuredStructures[guide.id];
-  return cases.filter((studyCase,index) => index < 3 || (featured && studyCase.label.startsWith(featured)));
+  const modernLines = new Set(cases.filter(c=>c.response).map(c=>c.line));
+  return cases.filter((studyCase,index) => studyCase.response ||
+    (!modernLines.has(studyCase.line) && (index < 3 || (featured && studyCase.label.startsWith(featured)))));
 }
 export function mountLearning(g, entries, selectedEntry, load, getSide, changeSide) {
   const cases = entries;

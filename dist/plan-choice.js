@@ -1,7 +1,7 @@
-import { standaloneGuides } from './catalog.js?v=20261202-four-guides';
+import { standaloneGuides } from './catalog.js?v=20261202-branches';
 import {guides as allGuides} from './guides.js?v=20261202-four-guides';
-import {lessons,position,moves} from './lessons.js?v=20261202-vienna';
-import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
+import {lessons,position,moves} from './lessons.js?v=20261202-branches';
+import {openingRoadmap} from './roadmap.js?v=20261202-branches';
 import {explainCandidate} from './coach.js?v=20261202-vienna';
 const enemy=s=>s==='w'?'b':'w';
 const pawnKey=c=>c.board().flat().filter(p=>p?.type==='p'&&'cde'.includes(p.square[0])).map(p=>p.color+p.square).sort().join();

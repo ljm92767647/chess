@@ -1,18 +1,19 @@
-import {treeTransitions} from './tree-transitions.js?v=20261202-response';
-import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-priority';
-import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-vienna';
-import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-repertoire';
-import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
+import {treeTransitions} from './tree-transitions.js?v=20261202-branches';
+import {renderTree} from './tree-view.js';
+import {deviationChoices,responseCandidates} from './response-candidates.js?v=20261202-branches';
+import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-branches';
+import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-branches';
+import {openingRoadmap} from './roadmap.js?v=20261202-branches';
 import {planContext} from './continuity.js?v=20261202-response';
 import {mountHome} from './home.js?v=20261202-vienna';
 import {assessedPlan,scoreText} from './plan-analysis.js?v=20261202-response';
 import {choosePlan} from './plan-choice.js?v=20261202-vienna';
 import {Chess} from './chess.js';
 import {sources} from './guides.js?v=20261202-four-guides';
-import {guides,removed,ratingPolicy} from './catalog.js?v=20261202-four-guides';
-import {lessons,moveReason} from './lessons.js?v=20261202-vienna';
+import {guides,removed,ratingPolicy} from './catalog.js?v=20261202-branches';
+import {lessons,moveReason} from './lessons.js?v=20261202-branches';
 import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-vienna';
-import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-vienna';
+import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-branches';
 import {moveInsight,responseAdvice} from './intent.js?v=20261202-vienna';
 import {ResearchLine} from './research.js';
 import {checklist,transition,explainCandidate} from './coach.js?v=20261202-vienna';
@@ -311,10 +312,8 @@ function compare(){document.title='출처별 평가 · 오프닝 아틀라스';$
 function principles(){$('#main').innerHTML=`<h1>다른 수를 만났을 때</h1><p class="subtitle">수순을 외워서 이어 두기 전에 네 가지를 확인하세요.</p>${[['위협부터','체크·잡기·강한 위협이 있으면 먼저 처리합니다.'],['중앙 구조','중앙이 열렸는지 닫혔는지, 어느 폰 브레이크가 가능한지 확인합니다.'],['전개와 킹','덜 활동적인 말을 개선하고, 중앙을 열기 전 내 킹을 점검합니다.'],['후보 비교','실전 대응에서 상대 수를 선택하고, 내 후보와 후속 응수를 계산합니다.']].map(([t,s],i)=>`<div class="principle"><div class="num">0${i+1}</div><div><h2>${t}</h2><p>${s}</p></div></div>`).join('')}<a href="#opening/italian" class="primary">이탈리안에서 연습 →</a>`;}
 function savedPage(){const gs=guides.filter(g=>saved.includes(g.id));$('#main').innerHTML=`<h1>저장한 오프닝</h1><p class="small muted">현재 학습 목록의 저장 항목입니다. 이 브라우저에 보관됩니다.</p><div class="cards">${gs.map(g=>`<a class="card" href="#opening/${g.id}"><h3>${esc(g.name)} <span class="opening-side">(${sideTitle(g)})</span></h3><p>${esc(lessons[g.id].summary)}</p></a>`).join('')}</div>${!gs.length?'<p class="empty">저장한 오프닝이 없습니다.</p>':''}`;}
 function treePage(side){
- const title=side==='w'?'오프닝 트리':'디펜스 트리';
- const image=side==='w'?'white-opening-tree.png':'black-defense-tree.png';
- document.title=title+' · 오프닝 아틀라스';
- $('#main').innerHTML=`<h1>${title}</h1><figure class="opening-tree"><a href="./assets/${image}" target="_blank" rel="noopener" aria-label="${title} 크게 보기"><img src="./assets/${image}" alt="${title} · 대표 수순과 검증된 전환"></a><figcaption>이미지를 누르면 크게 볼 수 있습니다.</figcaption></figure>`;
+ document.title=(side==='w'?'오프닝 트리':'디펜스 트리')+' · 오프닝 아틀라스';
+ renderTree($('#main'),side);
 }
 function route(){const hash=location.hash.slice(1)||'home';disposeHome?.();disposeHome=null;stop();cancelAnalysis();active=null;setMenu(false,false);document.body.classList.toggle('home-view',hash==='home');if(hash==='home'){disposeHome=mountHome(g=>mountPurpose(g));}else if(hash.startsWith('opening/')){const [id,query]=hash.slice(8).split('?');
  const params=new URLSearchParams(query),side=params.get('side');

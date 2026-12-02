@@ -1,16 +1,30 @@
 import {Chess} from './chess.js';
-import {guides} from './catalog.js?v=20261202-four-guides';
+import {guides} from './catalog.js?v=20261202-branches';
 import {treeEntries} from './tree-entries.js';
-import {repertoire} from './study-lines.js?v=20261202-vienna';
+import {repertoire} from './study-lines.js?v=20261202-branches';
+import {responseLines} from './response-lines.js';
 
 const guidesById = new Map(guides.map(guide => [guide.id,guide]));
 const key = game => game.fen().split(' ').slice(0,4).join(' ');
 const treeByPosition = new Map();
 const namedPositions = new Map();
+const responsePositions = new Map();
 function addRoute(before, route) {
   const routes = treeByPosition.get(before) ?? [];
   routes.push(route);
   treeByPosition.set(before,routes);
+}
+for (const [name,route] of Object.entries(responseLines)) {
+  const board=new Chess();
+  const moves=route.line.split(' ');
+  const checkpoints=name==='retiSlav'?[3,route.ply]:[route.ply];
+  for(const ply of checkpoints){
+    board.reset();
+    moves.slice(0,ply).forEach(move=>board.move(move));
+    const after=key(board);
+    const item={id:route.id,side:route.side,move:moves[ply-1],after,preparation:moves[ply],label:route.label};
+    responsePositions.set(after,[...(responsePositions.get(after)??[]),item]);
+  }
 }
 for (const {id,line} of treeEntries) {
   const moves = line.split(' ');
@@ -39,8 +53,9 @@ for (const [id,plies] of [['pirc',[8,10]], ['qgd',[6,11]]]) {
   }
 }
 
-function entryAtPosition(guide, side, position, preparation) {
+function entryAtPosition(guide, side, position, preparation, label) {
   for (const [index,entry] of repertoire(guide,side).entries()) {
+    if(label&&entry.label!==label)continue;
     const board = new Chess();
     for (const [ply,move] of entry.line.entries()) {
       board.move(move);
@@ -53,9 +68,13 @@ function entryAtPosition(guide, side, position, preparation) {
 export function treeTransitions(game, active, current, side, expectedMove) {
   if (game.turn() === side) return [];
   const startingRoutes = [];
+  const responseRoutes = [];
   const routes = [...(treeByPosition.get(key(game)) ?? [])];
   for (const move of game.moves({verbose:true})) {
     const after = move.after.split(' ').slice(0,4).join(' ');
+    for(const route of responsePositions.get(after)??[]){
+      if(route.side===side) responseRoutes.push({...route,move:move.san});
+    }
     for (const id of namedPositions.get(after) ?? []) routes.push({id,move:move.san,after});
     if (side === 'b' && game.moveNumber() === 1 && game.turn() === 'w') {
       const choices = move.san === 'e4' ? ['open-game','caro','french','sicilian','scandinavian','pirc','modern']
@@ -64,14 +83,14 @@ export function treeTransitions(game, active, current, side, expectedMove) {
     }
   }
   const seen = new Set();
-  return [...startingRoutes,...routes].flatMap(route => {
+  return [...responseRoutes,...startingRoutes,...routes].flatMap(route => {
     if (route.move === expectedMove || route.id === active.id || route.id === current.guide.id) return [];
     const name = route.id+' '+route.move;
     if (seen.has(name)) return [];
     const guide = guidesById.get(route.id);
-    const destination = entryAtPosition(guide,side,route.after,route.preparation);
+    const destination = entryAtPosition(guide,side,route.after,route.preparation,route.label);
     if (!destination) return [];
     seen.add(name);
-    return [{guide,move:route.move,preparation:route.preparation,...destination}];
+    return [{guide,move:route.move,preparation:route.preparation,label:route.label,...destination}];
   });
 }

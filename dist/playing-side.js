@@ -10,6 +10,7 @@ const twoSidedFamilies = [
    'sicilian-accelerated', 'sicilian-bowdler', 'sicilian-mcdonnell'],
 ];
 const bothSides = new Set(twoSidedFamilies.flat());
+const ownRepertoires = new Set(['english','london','reti']);
 
 const familyRepertoire = [
   { w:'italian', b:'open-game' },
@@ -21,7 +22,7 @@ const familyRepertoire = [
 ];
 
 export function repertoireId(guide, side) {
-  if (defaultSide(guide) === side || !canSwitchSide(guide)) return guide.id;
+  if (defaultSide(guide) === side || ownRepertoires.has(guide.id) || !canSwitchSide(guide)) return guide.id;
   const index = twoSidedFamilies.findIndex(family => family.includes(guide.id));
   return familyRepertoire[index][side];
 }
@@ -31,7 +32,7 @@ export function defaultSide(guide) {
 }
 
 export function canSwitchSide(guide) {
-  return bothSides.has(guide.id);
+  return bothSides.has(guide.id)||ownRepertoires.has(guide.id);
 }
 
 export function sideName(side) {

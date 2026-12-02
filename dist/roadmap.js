@@ -1,4 +1,4 @@
-import {lessons} from './lessons.js?v=20261202-vienna';
+import {lessons} from './lessons.js?v=20261202-branches';
 import {profile} from './purposes.js?v=20261202-vienna';
 // Benefits are opportunities created by the representative position, not a winning evaluation.
 const briefs={
@@ -15,6 +15,7 @@ const briefs={
  london:['비숍을 폰 사슬 밖에 꺼내고 c3–d4–e3로 안정된 기반을 만듭니다. 같은 배치만 반복하는 것이 목표는 아닙니다.','f1 비숍 전개와 캐슬링','e4를 나이트·룩으로 지원','e4로 중앙을 열거나 e5 거점 활용'],
  'queens-gambit':['c4로 d5를 흔들면서 중앙 공간과 기물 활동을 얻을 준비를 합니다.','f1 비숍 전개와 캐슬링','룩을 중앙에 연결하고 e4 준비','e4 확장 또는 cxd5 교환 중 구조에 맞게 선택'],
  reti:['중앙 폰을 성급히 고정하지 않고 g2 비숍으로 긴 대각선에서 중앙을 겨눕니다.','b1 나이트와 c1 비숍 전개','상대 중앙에 맞춰 d4·d3/e4 중 선택','대각선을 막는 중앙 폰에 압력 집중'],
+ english:['백은 c폰을 흑 d폰과 교환해 반열린 c열을 얻고, g2 비숍과 c3 나이트가 중앙을 봅니다.','Nf3와 캐슬링으로 전개 마무리','흑 e5와 중앙의 d4·d5 칸 확인','c열과 긴 대각선에 기물을 배치'],
  larsen:['b2 비숍으로 중앙과 킹 쪽 대각선을 겨누며 상대의 큰 중앙에 도전합니다.','킹 쪽 전개와 캐슬링 준비','c4 또는 d4로 흑 중앙 공격','b2 비숍의 대각선을 막는 폰을 교환'],
  kia:['g2 비숍과 안전한 킹을 갖추고 e4 중앙을 만들 준비를 합니다.','e4를 d3·d2 나이트로 지원','e4 뒤 상대가 중앙을 닫는지 확인','중앙이 버틸 때 왕쪽 기물 공격 준비'],
  'open-game':['e5로 중앙을 직접 차지하고 자연스럽게 기물을 꺼내 백과 균형 있게 싸웁니다.','캐슬링과 c8 비숍 전개','룩·나이트로 …d5 지원','…d5로 e4를 흔들며 기물 활동 확대'],

@@ -1,8 +1,8 @@
 import {Chess} from './chess.js';
 import {guides as allGuides} from './guides.js?v=20261202-four-guides';
-import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
+import {guides,standaloneGuides} from './catalog.js?v=20261202-branches';
 import {profile,purposes} from './purposes.js?v=20261202-vienna';
-import {lessons,position} from './lessons.js?v=20261202-vienna';
+import {lessons,position} from './lessons.js?v=20261202-branches';
 const center=['d4','e4','d5','e5'];
 const names={p:'폰',n:'나이트',b:'비숍',r:'룩',q:'퀸',k:'킹'};
 const other=x=>x==='w'?'b':'w';

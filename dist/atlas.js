@@ -1,13 +1,13 @@
-import {sideTitle} from './playing-side.js?v=20261202-repertoire';
+import {sideTitle} from './playing-side.js?v=20261202-branches';
 /* ===========================================================
    ATLAS — 시작 페이지 · 레이아웃 정리 · 중복 제거
    기존 app.js 동작은 그대로 두고 렌더 결과만 다듬는다.
    =========================================================== */
-import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
-import {lessons} from './lessons.js?v=20261202-vienna';
+import {guides,standaloneGuides} from './catalog.js?v=20261202-branches';
+import {lessons} from './lessons.js?v=20261202-branches';
 import {profile, purposes, directions} from './purposes.js?v=20261202-vienna';
 import {annotations} from './move-reasons.js';
-import {moves, pawnFacts, position} from './lessons.js?v=20261202-vienna';
+import {moves, pawnFacts, position} from './lessons.js?v=20261202-branches';
 
 document.documentElement.classList.add('atlas');
 

@@ -1,7 +1,8 @@
-import {guides} from './catalog.js?v=20261202-four-guides';
-import {moves} from './lessons.js?v=20261202-vienna';
-import {strategyCases} from './learning.js?v=20261202-vienna';
-import {canSwitchSide,defaultSide,repertoireId} from './playing-side.js?v=20261202-repertoire';
+import {guides} from './catalog.js?v=20261202-branches';
+import {moves} from './lessons.js?v=20261202-branches';
+import {strategyCases} from './learning.js?v=20261202-branches';
+import {canSwitchSide,defaultSide,repertoireId} from './playing-side.js?v=20261202-branches';
+import {responseLines} from './response-lines.js';
 
 const byId = new Map(guides.map(guide => [guide.id, guide]));
 
@@ -23,6 +24,11 @@ function studyOptions(guide) {
 export function repertoire(guide, side) {
   const owner = byId.get(repertoireId(guide,side));
   const primary = studyOptions(owner);
+  const defensive = [responseLines.english,responseLines.london,responseLines.reti].find(route=>route.id===guide.id);
+  if(side==='b' && defensive){
+    const index=primary.findIndex(entry=>entry.label===defensive.label);
+    if(index>0) primary.unshift(primary.splice(index,1)[0]);
+  }
   if (owner !== guide && primary[0].studyCase.line === guide.line) {
     const alternate = primary.find(entry => entry.studyCase.line !== guide.line && !entry.reference);
     if (alternate) primary.unshift(primary.splice(primary.indexOf(alternate),1)[0]);

@@ -4,6 +4,9 @@ import {guides} from '../dist/catalog.js';
 import {branchesAt,repertoire} from '../dist/study-lines.js';
 import {treeTransitions} from '../dist/tree-transitions.js';
 import {deviationChoices,responseCandidates} from '../dist/response-candidates.js';
+import {responseLines} from '../dist/response-lines.js';
+import {treeForSide} from '../dist/tree-view.js';
+import {canSwitchSide} from '../dist/playing-side.js';
 
 const getGuide = id => guides.find(guide => guide.id === id);
 const board = notation => {
@@ -46,3 +49,38 @@ for(const [id,side,notation,kind,firstMove] of [
   assert.equal(responseCandidates(fen,[],{candidates:legal})[0].kind,'engine');
 }
 console.log('Response priorities, exact transition positions, both colors and branch reselection passed.');
+
+const position = notation => board(notation).fen().split(' ').slice(0,4).join(' ');
+for (const [key,from,reply,original] of [
+  ['vienna','vienna','Bc4'], ['berlin','ruy','d4','베를린 · d3'],
+  ['caroExchange','caro','d5'], ['caroD3','caro-exchange','Bg4','카로칸 · Nf3부터'],
+  ['london','kings-indian','d5'], ['english','caro','c5'], ['reti','caro','d5'],
+  ['retiQgd','reti','Nf6'], ['retiSlav','reti','Nf6'],
+]){
+  const route=responseLines[key];
+  const g=getGuide(from);
+  const entries=repertoire(g,route.side);
+  const active=original?entries.find(entry=>entry.label.startsWith(original)):entries[0];
+  const c=board(route.line.split(' ').slice(0,route.ply).join(' '));
+  const [candidate]=responseCandidates(c.fen(),deviationChoices(c,g,active,entries,route.side,active.line));
+  assert.equal(candidate.destination.entry.label,route.label);
+  assert.equal(candidate.san,reply);
+  assert.equal(position(candidate.destination.prefix.join(' ')),position(route.line.split(' ').slice(0,route.ply).join(' ')));
+}
+for(const [key,baseline] of [
+  ['vienna',getGuide('vienna').line],
+  ['caroExchange','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Nf3 Bg4'],
+  ['retiQgd',getGuide('qgd').line], ['retiSlav',getGuide('slav').line],
+]) assert.equal(position(responseLines[key].line),position(baseline),key);
+for(const id of ['london','english','reti']){
+  const guide=getGuide(id);
+  assert(canSwitchSide(guide));
+  assert.notDeepEqual(repertoire(guide,'w')[0].line,repertoire(guide,'b')[0].line);
+}
+for(const side of ['w','b']){
+  const labels=new Set();
+  const visit=branch=>{branch.links.forEach(link=>labels.add(link.name));branch.children.forEach(visit);};
+  visit(treeForSide(side));
+  for(const route of Object.values(responseLines).filter(r=>r.side===side))assert(labels.has(route.label));
+}
+console.log('Six response gaps, their exact transpositions, both interactive trees and new side repertoires passed.');

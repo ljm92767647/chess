@@ -12,7 +12,7 @@ import {openingRoadmap,roadmapIds} from '../dist/roadmap.js';
 import {choosePlan} from '../dist/plan-choice.js';
 import {comparePlan,mergePlanSearch,assessedPlan} from '../dist/plan-analysis.js';
 import {replay,parseInfo,toCandidate,collectResult} from '../dist/uci.js';
-assert.equal(guides.length,57);assert.equal(removed.length,21);
+assert.equal(guides.length,58);assert.equal(removed.length,20);
 assert(!isIncluded({cf:'C',hk:'—'}));assert(!isIncluded({cf:'—',hk:'Tricks Only'}));assert(!isIncluded({cf:'D',hk:'Really, Bro'}));assert(!isIncluded({cf:'—',hk:'—'}));
 assert(isIncluded({cf:'C',hk:'Unbreakable'}));assert(isIncluded({cf:'S',hk:'Garbage'}));assert(isIncluded({cf:'—',hk:'Legit'}));
 for(const g of guides){const p=profile(g);assert(p.focus.length>=2&&p.focus.every(id=>purposes.some(x=>x[0]===id)),g.id);assert(p.paths.length&&p.paths.every(id=>directions.some(x=>x[0]===id)),g.id);}
