@@ -1,10 +1,11 @@
+import {sideTitle} from './playing-side.js';
 /* ===========================================================
    ATLAS — 시작 페이지 · 레이아웃 정리 · 중복 제거
    기존 app.js 동작은 그대로 두고 렌더 결과만 다듬는다.
    =========================================================== */
 import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
 import {lessons} from './lessons.js?v=20261202-structures';
-import {strategyCases} from './learning.js?v=20261202-structures';
+import {strategyCases} from './learning.js?v=20261202-playing-side';
 import {profile, purposes, directions} from './purposes.js?v=20261202-structures';
 import {annotations} from './move-reasons.js';
 import {moves, pawnFacts, position} from './lessons.js?v=20261202-structures';
@@ -344,7 +345,7 @@ function layout(){
 /* 목적·방향 강조는 mountPurpose가 현재 오프닝의 profile로 표시합니다. */
 
 /* ---------- 10. 선택 화면 제목: 영문 주제목 + 한글 부제 ---------- */
-const SIDE_EN = {'백': 'WHITE', '흑': 'BLACK'};
+const SIDE_EN = {'백': 'WHITE', '흑': 'BLACK', '백·흑': 'WHITE / BLACK'};
 function carousel(){
   const h1 = document.getElementById('carousel-title');
   const cat = document.getElementById('carousel-category');
@@ -355,7 +356,8 @@ function carousel(){
   if (!g || h1.dataset.atlasId === id) return;
   h1.dataset.atlasId = id;
 
-  const [sideKo, firstMove] = (g.category || '').split(/\s*·\s*/);
+  const [, firstMove] = (g.category || '').split(/\s*·\s*/);
+  const sideKo = sideTitle(g);
   cat.textContent = [(SIDE_EN[sideKo] || sideKo || '').toUpperCase(), firstMove].filter(Boolean).join(' · ');
   h1.textContent = g.en || g.name;
   h1.classList.add('atlas-en');
