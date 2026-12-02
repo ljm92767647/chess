@@ -9,7 +9,7 @@ import {sources} from './guides.js?v=20261202-four-guides';
 import {guides,removed,ratingPolicy} from './catalog.js?v=20261202-four-guides';
 import {lessons,moveReason} from './lessons.js?v=20261202-structures';
 import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-structures';
-import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-playing-side';
+import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-side-strategy';
 import {moveInsight,responseAdvice} from './intent.js?v=20261202-structures';
 import {ResearchLine} from './research.js';
 import {checklist,transition,explainCandidate} from './coach.js?v=20261202-structures';
@@ -18,6 +18,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const tokens=s=>s.replace(/\d+\.(\.\.)?/g,'').trim().split(/\s+/).filter(Boolean);
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 let saved=read('atlas-saved',[]),done=read('atlas-completed',[]),active=null,game=new Chess(),line=[],step=0,mode='line',selected=null,last=null,timer=null,freeStartFen=null,freePrefix=[],researchSide='w',worker=null,request=0,analysisResult=null,previewBase=null,selectedCase=null,study=null;
+let redrawStrategy;
 const names={p:'폰',n:'나이트',b:'비숍',r:'룩',q:'퀸',k:'킹'};
 const cats=[...new Set(guides.map(g=>g.category))];
 let disposeHome=null;
@@ -50,7 +51,7 @@ function opening(g){stop();cancelAnalysis();active=g;line=tokens(g.line);game.re
  $('#start').onclick=()=>mode==='free'?seekResearch(0):go(0);$('#prev').onclick=()=>mode==='free'?seekResearch(study.cursor-1):go(step-1);$('#next').onclick=()=>mode==='free'?seekResearch(study.cursor+1):go(step+1);$('#end').onclick=()=>mode==='free'?seekResearch(study.moves.length):go(line.length);if($('#flip'))$('#flip').onclick=()=>setPlayingSide(researchSide==='w'?'b':'w');
  $('#play').onclick=()=>{if(timer){stop();$('#play').textContent='▶';return;}if(step===line.length)go(0);timer=setInterval(()=>{if(step===line.length){stop();$('#play').textContent='▶';}else go(step+1);},950);$('#play').textContent='Ⅱ';};
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
- mountLearning(g,(pgn,label,studyCase)=>{selectedCase=studyCase;line=tokens(pgn);setMode('line');go(line.length);setMode('free');$('#board-caption').textContent=label+' · 실전 대응';$('#learn').scrollIntoView({behavior:'smooth'});});renderBoard();renderPanel();
+ redrawStrategy=mountLearning(g,(pgn,label,studyCase)=>{selectedCase=studyCase;line=tokens(pgn);setMode('line');go(line.length);setMode('free');$('#board-caption').textContent=label+' · 실전 대응';$('#learn').scrollIntoView({behavior:'smooth'});},()=>researchSide,setPlayingSide);renderBoard();renderPanel();
 }
 function renderBoard(){if(!$('#board'))return;const flipped=researchSide==='b',files=flipped?'hgfedcba':'abcdefgh',ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],legal=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];
  $('#board').innerHTML=ranks.flatMap((r,ri)=>[...files].map((f,fi)=>{const sq=f+r,p=game.get(sq);return `<button class="sq ${(f.charCodeAt(0)-97+r)%2===1?'dark-square':''} ${selected===sq?'chosen':''} ${legal.includes(sq)?'legal':''} ${last&&(last.from===sq||last.to===sq)?'last':''}" data-square="${sq}" aria-label="${p?(p.color==='w'?'백':'흑')+' '+names[p.type]+', ':''}${sq}">${p?`<img class="piece-img" src="./pieces/${p.color}${p.type.toUpperCase()}.svg" alt="" draggable="false">`:''}${fi===0?`<span class="coordinate">${r}</span>`:''}${ri===7?`<span class="coordinate file">${f}</span>`:''}</button>`;})).join('');
@@ -63,6 +64,7 @@ function setPlayingSide(side){
  cancelAnalysis();
  previewBase=null;
  researchSide=side;
+ redrawStrategy();
  selected=null;
  if(mode==='train')autoOpponent();
  renderBoard();

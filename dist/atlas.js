@@ -5,7 +5,7 @@ import {sideTitle} from './playing-side.js';
    =========================================================== */
 import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
 import {lessons} from './lessons.js?v=20261202-structures';
-import {strategyCases} from './learning.js?v=20261202-playing-side';
+import {strategyCases} from './learning.js?v=20261202-side-strategy';
 import {profile, purposes, directions} from './purposes.js?v=20261202-structures';
 import {annotations} from './move-reasons.js';
 import {moves, pawnFacts, position} from './lessons.js?v=20261202-structures';
@@ -295,7 +295,8 @@ function facts(g){
   const c = strategyCases(g)[Number(learn.querySelector('#study-case')?.value ?? 0)];
   if (!c) return;
   const rows = [];
-  if (c.targets?.[0]) rows.push(['노리는 것', c.targets[0].replace(/^[백흑]:\s*/, '')]);
+  const target = c.targets?.[learn.dataset.playerSide === 'b' ? 1 : 0];
+  if (target) rows.push(['내가 노리는 것', target.replace(/^[백흑]:\s*/, '')]);
   if (c.ideas?.[0])   rows.push(['핵심 수단', c.ideas[0]]);
   if (!rows.length) return;
   const host = learn.querySelector('#case-content');
@@ -393,38 +394,6 @@ function misses(g){
   host.after(el);
 }
 
-/* ---------- 12. 전략 탭: 백/흑 관점 전환 ---------- */
-function sides(g){
-  const learn = document.getElementById('learning');
-  if (!learn || learn.querySelector('.atlas-side')) return;
-  if (!g.white && !g.black) return;
-  const host = learn.querySelector('#case-content');
-  if (!host) return;
-  const caseIndex = Number(learn.querySelector('#study-case')?.value ?? 0);
-  const studyCase = strategyCases(g)[caseIndex];
-  const el = document.createElement('div');
-  el.className = 'atlas-side';
-  el.innerHTML =
-    '<div class="atlas-switch" role="group" aria-label="관점 선택">' +
-      '<button type="button" data-side="w">백으로 둘 때</button>' +
-      '<button type="button" data-side="b">흑으로 둘 때</button>' +
-    '</div><p></p>';
-  const text = el.querySelector('p');
-  const show = side => {
-    el.querySelectorAll('button').forEach(b => {
-      const on = b.dataset.side === side;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    const plan = caseIndex ? studyCase?.plans[side === 'w' ? 0 : 1].slice(1,4).join(' → ') : (side === 'w' ? g.white : g.black);
-    text.textContent = plan || '기록된 계획이 없습니다.';
-  };
-  el.querySelectorAll('button').forEach(b =>
-    b.addEventListener('click', () => show(b.dataset.side)));
-  show(profile(g).side);
-  host.prepend(el);
-}
-
 /* ---------- 13. 용어 정의는 ? 하나로 ---------- */
 function glossary(){
   const box = document.querySelector('#purpose-banner .purpose-box');
@@ -441,7 +410,7 @@ function paint(){
     const g = currentGuide();
     document.documentElement.classList.toggle('atlas-detail', !!g);
     if (g && document.querySelector('#main .title-row')){
-      meta(g); strategyTab(); facts(g); terms(); next(g); misses(g); sides(g);
+      meta(g); strategyTab(); facts(g); terms(); next(g); misses(g);
     }
     tidy(); layout();
     why(); research(); carousel(); glossary();
