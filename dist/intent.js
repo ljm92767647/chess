@@ -1,6 +1,6 @@
 import {Chess} from './chess.js';
-import {boardFacts,explainCandidate} from './coach.js?v=20261202-four-guides';
-import {lessons} from './lessons.js?v=20261202-four-guides';
+import {boardFacts,explainCandidate} from './coach.js?v=20261202-structures';
+import {lessons} from './lessons.js?v=20261202-structures';
 const names={p:'폰',n:'나이트',b:'비숍',r:'룩',q:'퀸',k:'킹'};
 const other=s=>s==='w'?'b':'w';
 const pieces=c=>c.board().flat().filter(Boolean);

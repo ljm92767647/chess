@@ -21,7 +21,18 @@ const add=(ids,base,label,line,scope,override={})=>{for(const id of ids.split(' 
 add('french horwitz french-advance french-tarrasch french-winawer','french-chain','어드밴스 · c3 지지 사슬',null,'3.e5형입니다. 백 Nc3가 없어 c3폰으로 d4를 지킬 수 있습니다.');
 add('french horwitz french-advance','french-ex','익스체인지 · 열린 e열',null,'양쪽 e폰이 교환된 대칭 구조이며 닫힌 사슬의 …f6 계획을 그대로 적용하지 않습니다.');
 add('french french-tarrasch','iqp-black','타라시 · 교환 후 흑 고립 d폰','e4 e6 d4 d5 Nd2 c5 exd5 exd5 Ngf3 Nc6 Bb5 Bd6 O-O Nge7 dxc5 Bxc5','흑 c/e폰이 없어 d5가 실제 고립폰입니다. d2 나이트가 c1 비숍 전개를 막는 문제도 해결합니다.');
-add('french french-winawer','french-chain','위나워 · 비숍 쌍과 더블 c폰',guides.find(g=>g.id==='french-winawer').line,'백 c2/c3 더블폰·열린 b열과 흑 어두운 칸 비숍 교환을 확인합니다.',overrides['french-winawer']);
+add('french french-winawer','french-chain','위나워 · 비숍 쌍과 더블 c폰',
+  guides.find(g=>g.id==='french-winawer').line,
+  '백 c2·c3 더블폰과 반열린 b파일, 백의 비숍 쌍을 확인합니다.', {
+    ...overrides['french-winawer'],
+    purpose:'흑은 …Bb4로 c3 나이트를 핀하고 교환해 백의 c폰 구조를 바꿉니다. 백은 비숍 쌍과 d4–e5 공간을 얻습니다.',
+    structure:'백의 b폰이 c3에서 되잡아 c2·c3의 더블폰이 생겼습니다. c3폰은 d4를 받칩니다. 백의 b파일은 반열려 있고 흑의 c5폰은 d4를 압박합니다.',
+    ideas:['c3폰은 d4를 받치지만 c2와 겹칩니다.', '백은 두 비숍과 반열린 b파일을 활용할 수 있습니다.', '흑은 …Nc6와 조건부 …Qa5로 d4·c3를 압박합니다.'],
+    plans:[
+      ['d4–e5 공간과 비숍 쌍','나이트와 비숍을 전개하고 킹 안전 확보','흑의 …cxd4에 대비해 d4를 지키고 조건부 a4 검토','반열린 b파일과 어두운 칸','중앙을 압박하는 흑 말 교환 검토','활동할 비숍 쌍 보존','비숍이 활동하는 안전한 중앙'],
+      ['c5로 백 d4를 압박하는 구조','…Nc6와 킹 쪽 나이트 전개','…cxd4 또는 …f6의 타이밍 비교','d4·e5 사슬 및 c3','백의 중앙 지지 말 교환 검토','중앙 반격을 받치는 기물 보존','백 중앙에 압박을 가하는 배치'],
+    ],
+});
 add('caro caro-classical caro-advance caro-exchange','caro-adv','어드밴스 · 사슬 밖 비숍',null,'…Bf5를 먼저 전개한 닫힌 중앙입니다.');
 add('caro caro-classical caro-advance caro-exchange','caro-ex','교환형 · Bd3/c3',null,'백 c폰은 남아 있고 e폰이 사라졌습니다. 프렌치 교환형과 대칭성이 다릅니다.');
 add('caro caro-classical caro-exchange','iqp-white','파노프 · 백 고립 d폰',null,'4.c4 뒤 c폰이 교환되어 백 d4는 실제 고립폰입니다.');

@@ -1,5 +1,5 @@
-import {lessons} from './lessons.js?v=20261202-four-guides';
-import {profile} from './purposes.js?v=20261202-four-guides';
+import {lessons} from './lessons.js?v=20261202-structures';
+import {profile} from './purposes.js?v=20261202-structures';
 // Benefits are opportunities created by the representative position, not a winning evaluation.
 const briefs={
  vienna:['e5의 폰으로 흑의 활동을 제한하고, f폰 교환으로 f세로줄을 활용할 기회를 만듭니다.','비숍 전개와 캐슬링으로 킹을 지키기','d4를 준비해 e5 폰을 받치기','중앙과 f세로줄에서 기물을 활동시키기'],

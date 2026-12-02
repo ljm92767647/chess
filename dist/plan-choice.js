@@ -1,8 +1,8 @@
 import { standaloneGuides } from './catalog.js?v=20261202-four-guides';
 import {guides as allGuides} from './guides.js?v=20261202-four-guides';
-import {lessons,position,moves} from './lessons.js?v=20261202-four-guides';
-import {openingRoadmap} from './roadmap.js?v=20261202-four-guides';
-import {explainCandidate} from './coach.js?v=20261202-four-guides';
+import {lessons,position,moves} from './lessons.js?v=20261202-structures';
+import {openingRoadmap} from './roadmap.js?v=20261202-structures';
+import {explainCandidate} from './coach.js?v=20261202-structures';
 const enemy=s=>s==='w'?'b':'w';
 const pawnKey=c=>c.board().flat().filter(p=>p?.type==='p'&&'cde'.includes(p.square[0])).map(p=>p.color+p.square).sort().join();
 const value={p:1,n:3,b:3,r:5,q:9,k:100};

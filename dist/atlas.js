@@ -3,10 +3,11 @@
    기존 app.js 동작은 그대로 두고 렌더 결과만 다듬는다.
    =========================================================== */
 import {guides,standaloneGuides} from './catalog.js?v=20261202-four-guides';
-import {lessons} from './lessons.js?v=20261202-four-guides';
-import {profile, purposes, directions} from './purposes.js?v=20261202-four-guides';
+import {lessons} from './lessons.js?v=20261202-structures';
+import {strategyCases} from './learning.js?v=20261202-structures';
+import {profile, purposes, directions} from './purposes.js?v=20261202-structures';
 import {annotations} from './move-reasons.js';
-import {moves, pawnFacts, position} from './lessons.js?v=20261202-four-guides';
+import {moves, pawnFacts, position} from './lessons.js?v=20261202-structures';
 
 document.documentElement.classList.add('atlas');
 
@@ -290,7 +291,7 @@ function strategyTab(){
 function facts(g){
   const learn = document.getElementById('learning');
   if (!learn || learn.querySelector('.atlas-facts')) return;
-  const c = lessons[g.id]?.cases?.[0];
+  const c = strategyCases(g)[Number(learn.querySelector('#study-case')?.value ?? 0)];
   if (!c) return;
   const rows = [];
   if (c.targets?.[0]) rows.push(['노리는 것', c.targets[0].replace(/^[백흑]:\s*/, '')]);
@@ -397,6 +398,8 @@ function sides(g){
   if (!g.white && !g.black) return;
   const host = learn.querySelector('#case-content');
   if (!host) return;
+  const caseIndex = Number(learn.querySelector('#study-case')?.value ?? 0);
+  const studyCase = strategyCases(g)[caseIndex];
   const el = document.createElement('div');
   el.className = 'atlas-side';
   el.innerHTML =
@@ -411,7 +414,8 @@ function sides(g){
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    text.textContent = (side === 'w' ? g.white : g.black) || '기록된 계획이 없습니다.';
+    const plan = caseIndex ? studyCase?.plans[side === 'w' ? 0 : 1].slice(1,4).join(' → ') : (side === 'w' ? g.white : g.black);
+    text.textContent = plan || '기록된 계획이 없습니다.';
   };
   el.querySelectorAll('button').forEach(b =>
     b.addEventListener('click', () => show(b.dataset.side)));

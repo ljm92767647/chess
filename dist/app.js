@@ -1,17 +1,17 @@
-import {openingRoadmap} from './roadmap.js?v=20261202-four-guides';
+import {openingRoadmap} from './roadmap.js?v=20261202-structures';
 import {planContext} from './continuity.js?v=20261201-plan2';
-import {mountHome} from './home.js?v=20261202-four-guides';
+import {mountHome} from './home.js?v=20261202-structures';
 import {assessedPlan,scoreText} from './plan-analysis.js?v=20261201-plan2';
-import {choosePlan} from './plan-choice.js?v=20261202-four-guides';
+import {choosePlan} from './plan-choice.js?v=20261202-structures';
 import {Chess} from './chess.js';
 import {sources} from './guides.js?v=20261202-four-guides';
 import {guides,removed,ratingPolicy} from './catalog.js?v=20261202-four-guides';
-import {lessons,moveReason} from './lessons.js?v=20261202-four-guides';
-import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-four-guides';
-import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-four-guides';
-import {moveInsight,responseAdvice} from './intent.js?v=20261202-four-guides';
+import {lessons,moveReason} from './lessons.js?v=20261202-structures';
+import {mountPurpose,profile,purposes,directions} from './purposes.js?v=20261202-structures';
+import {mountLearning,strategyCompare,sourceNotes,roadmapHTML} from './learning.js?v=20261202-structures';
+import {moveInsight,responseAdvice} from './intent.js?v=20261202-structures';
 import {ResearchLine} from './research.js';
-import {checklist,transition,explainCandidate} from './coach.js?v=20261202-four-guides';
+import {checklist,transition,explainCandidate} from './coach.js?v=20261202-structures';
 
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tokens=s=>s.replace(/\d+\.(\.\.)?/g,'').trim().split(/\s+/).filter(Boolean);

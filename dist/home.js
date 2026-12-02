@@ -1,6 +1,6 @@
 import {Chess} from './chess.js';
 import {guides} from './catalog.js?v=20261202-four-guides';
-import {profile} from './purposes.js?v=20261202-four-guides';
+import {profile} from './purposes.js?v=20261202-structures';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let selectedIndex=0;
 export function mountHome(onSelect){
