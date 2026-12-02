@@ -295,9 +295,11 @@ function facts(g){
   const c = strategyCases(g)[Number(learn.querySelector('#study-case')?.value ?? 0)];
   if (!c) return;
   const rows = [];
-  const target = c.targets?.[learn.dataset.playerSide === 'b' ? 1 : 0];
+  const perspective = learn.dataset.playerSide === 'b' ? 1 : 0;
+  const target = c.targets?.[perspective];
   if (target) rows.push(['내가 노리는 것', target.replace(/^[백흑]:\s*/, '')]);
-  if (c.ideas?.[0])   rows.push(['핵심 수단', c.ideas[0]]);
+  const preparation = c.plans?.[perspective]?.[2];
+  if (preparation) rows.push(['준비할 수', preparation]);
   if (!rows.length) return;
   const host = learn.querySelector('#case-content');
   if (!host) return;
