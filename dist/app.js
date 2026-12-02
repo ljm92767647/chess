@@ -1,3 +1,4 @@
+import {treeTransitions} from './tree-transitions.js';
 import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-vienna';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-repertoire';
 import {openingRoadmap} from './roadmap.js?v=20261202-vienna';
@@ -45,20 +46,31 @@ $('#search').oninput=sidebar;
 $('#search').onkeydown=e=>{if(e.key==='Enter'){setMenu(false);location.hash='library';library($('#search').value);}};
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key==='/'){e.preventDefault();setMenu(true);$('#search').focus();}if(!document.body.classList.contains('menu-open')&&active&&['line','free'].includes(mode)&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const delta=e.key==='ArrowRight'?1:-1;if(mode==='line')go(step+delta);else seekResearch(study.cursor+delta);}});
 
-function opening(g){stop();cancelAnalysis();active=g;game.reset();step=0;mode='line';selected=null;last=null;freeStartFen=null;freePrefix=[];previewBase=null;researchSide=defaultSide(g);studyEntries=repertoire(g,researchSide);setStudy(studyEntries[0]);sidebar();document.title=g.name+' ('+sideTitle(g)+') · 오프닝 아틀라스';
+function opening(g,arrival){stop();cancelAnalysis();active=g;game.reset();step=0;mode='line';selected=null;last=null;freeStartFen=null;freePrefix=[];previewBase=null;researchSide=arrival?.side??defaultSide(g);studyEntries=repertoire(g,researchSide);setStudy(studyEntries[arrival?.index]??studyEntries[0]);sidebar();document.title=g.name+' ('+sideTitle(g)+') · 오프닝 아틀라스';
  $('#main').innerHTML=`<div class="crumb"><a href="#library">오프닝 도감</a><span>/</span><span>${esc(g.category)}</span></div><div class="title-row"><div><div class="eyebrow">${esc(g.en)}</div><h1>${esc(g.name)} <span class="opening-side">(${sideTitle(g)})</span></h1></div><button class="save" id="save">${saved.includes(g.id)?'★ 저장됨':'☆ 저장하기'}</button></div><p class="subtitle">${esc(lessons[g.id].summary)}</p><section id="learn"><div class="workspace"><div class="board-card"><div class="board-head"><span id="board-mode-label">수순 따라가기</span><small id="turn-label"></small></div><div class="board-frame"><div class="board" id="board" aria-label="인터랙티브 체스판"></div></div><div class="board-controls"><div class="steps"><button id="start" aria-label="처음으로">⏮</button><button id="prev" aria-label="이전 수">‹</button><button id="play" aria-label="자동 재생">▶</button><button id="next" aria-label="다음 수">›</button><button id="end" aria-label="마지막으로">⏭</button></div><div class="board-line-actions"><span id="branch-controls"></span>${canSwitchSide(g)?'<button id="flip" aria-label="내 진영 바꾸기">↻</button>':''}</div></div><div class="mode-label" id="board-caption"></div></div><div class="panel"><div class="panel-top"><span>오프닝 연구실</span><small id="line-count"></small></div><div class="tabs"><button data-mode="line" class="active">수순 보기</button><button data-mode="train">직접 두기</button><button data-mode="free">실전 대응</button></div><div class="panel-body" id="panel-body"></div></div></div></section><section id="learning"></section><div class="callout essential-caution"><strong>이것만 주의하세요</strong>${esc(g.caution)}</div><details class="compact-detail"><summary>이 오프닝의 출처별 평가</summary><div class="tier-pair"><div class="tier-box"><small>체스프릭</small><b>${esc(g.cf)}</b><a href="${sources[2].url}" target="_blank" rel="noopener">원문</a></div><div class="tier-box"><small>히카루·고담</small><b>${esc(g.hk)}</b><a href="${sources[3].url}" target="_blank" rel="noopener">원문</a></div></div></details><div class="source-inline"><a href="#sources">출처·선정 기준</a><a href="./chess-LICENSE.txt" target="_blank">chess.js 라이선스</a><a href="./engine/NOTICE.txt" target="_blank">Stockfish 출처·라이선스</a><a href="./pieces/NOTICE.txt" target="_blank">기물 이미지 출처</a></div>`;
  $('#save').onclick=()=>{saved=saved.includes(g.id)?saved.filter(id=>id!==g.id):[...saved,g.id];persist();$('#save').textContent=saved.includes(g.id)?'★ 저장됨':'☆ 저장하기';};
- $('#start').onclick=()=>mode==='free'?seekResearch(0):go(0);$('#prev').onclick=()=>mode==='free'?seekResearch(study.cursor-1):go(step-1);$('#next').onclick=()=>mode==='free'?seekResearch(study.cursor+1):go(step+1);$('#end').onclick=()=>mode==='free'?seekResearch(study.moves.length):go(line.length);if($('#flip'))$('#flip').onclick=()=>setPlayingSide(researchSide==='w'?'b':'w');
+ $('#start').onclick=resetStudy;$('#prev').onclick=()=>mode==='free'?seekResearch(study.cursor-1):go(step-1);$('#next').onclick=()=>mode==='free'?seekResearch(study.cursor+1):go(step+1);$('#end').onclick=()=>mode==='free'?seekResearch(study.moves.length):go(line.length);if($('#flip'))$('#flip').onclick=()=>setPlayingSide(researchSide==='w'?'b':'w');
  $('#play').onclick=()=>{if(timer){stop();$('#play').textContent='▶';return;}if(step===line.length)go(0);timer=setInterval(()=>{if(step===line.length){stop();$('#play').textContent='▶';}else go(step+1);},950);$('#play').textContent='Ⅱ';};
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
- mountStudyStrategy();renderBoard();renderPanel();
+ mountStudyStrategy();
+ if(arrival)replayLine(arrival.ply);
+ renderBoard();renderPanel();
 }
 function renderBoard(){if(!$('#board'))return;const flipped=researchSide==='b',files=flipped?'hgfedcba':'abcdefgh',ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],legal=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[];
  $('#board').innerHTML=ranks.flatMap((r,ri)=>[...files].map((f,fi)=>{const sq=f+r,p=game.get(sq);return `<button class="sq ${(f.charCodeAt(0)-97+r)%2===1?'dark-square':''} ${selected===sq?'chosen':''} ${legal.includes(sq)?'legal':''} ${last&&(last.from===sq||last.to===sq)?'last':''}" data-square="${sq}" aria-label="${p?(p.color==='w'?'백':'흑')+' '+names[p.type]+', ':''}${sq}">${p?`<img class="piece-img" src="./pieces/${p.color}${p.type.toUpperCase()}.svg" alt="" draggable="false">`:''}${fi===0?`<span class="coordinate">${r}</span>`:''}${ri===7?`<span class="coordinate file">${f}</span>`:''}</button>`;})).join('');
  $('#board').querySelectorAll('[data-square]').forEach(b=>b.onclick=()=>squareClick(b.dataset.square));$('#turn-label').textContent=(game.turn()==='w'?'백':'흑')+' 차례'+(game.isCheck()?' · 체크':'')+' · 나: '+sideName(researchSide);if($('#flip'))$('#flip').title=sideName(researchSide==='w'?'b':'w')+'으로 바꾸기';$('#board-mode-label').textContent=mode==='free'?'현재 국면 · 실전 대응':mode==='train'?'대표 수순 연습':'수순 따라가기';$('#board-caption').textContent=mode==='line'?`대표 수순 · ${step} / ${line.length} 반수`:mode==='train'?`${sideName(researchSide)}으로 연습 · ${step} / ${line.length}`:`${previewBase?'계산 수순':'실전 기록'} · ${study.cursor} / ${study.moves.length} 반수 · ← →로 이동`;
  renderBranches();
  const cursor=mode==='free'?study.cursor:step,total=mode==='free'?study.moves.length:line.length;
- ['start','prev','next','end','play'].forEach(id=>$('#'+id).disabled=mode==='train'||(id==='play'?mode!=='line':(['start','prev'].includes(id)?cursor===0:cursor===total)));
+ ['prev','next','end','play'].forEach(id=>$('#'+id).disabled=mode==='train'||(id==='play'?mode!=='line':(['start','prev'].includes(id)?cursor===0:cursor===total)));
+}
+function resetStudy(){
+ setStudy(studyEntries[0]);
+ freePrefix=[];
+ freeStartFen=null;
+ study=null;
+ mountStudyStrategy();
+ document.querySelector('[data-mode="line"]').click();
+ if(location.hash.includes('?'))history.replaceState(null,'','#opening/'+active.id+'?side='+researchSide);
 }
 function setStudy(entry){
  currentStudy=entry;
@@ -126,8 +138,16 @@ function renderBranches(){
   button.onclick=()=>showBranches(label,choices);
   host.append(button);
  }
+ const destinations=treeTransitions(game,active,currentStudy,researchSide,line[step]);
+ if(!destinations.length)return;
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=researchSide==='w'?'오프닝 전환':'디펜스 전환';
+ button.setAttribute('aria-haspopup','dialog');
+ button.onclick=()=>showTransitions(button.textContent,destinations);
+ host.append(button);
 }
-function showBranches(label,choices){
+function lineDialog(){
  let dialog=$('#line-branch-dialog');
  if(!dialog){
   dialog=document.createElement('dialog');
@@ -136,6 +156,23 @@ function showBranches(label,choices){
   dialog.setAttribute('aria-labelledby','line-branch-title');
   document.body.append(dialog);
  }
+ return dialog;
+}
+function showTransitions(label,choices){
+ const dialog=lineDialog();
+ const turn=Math.floor(step/2)+1+(step%2?'…':'.');
+ dialog.innerHTML=`<form method="dialog" class="help-heading"><h2 id="line-branch-title">${label}</h2><button class="help-close" aria-label="닫기">×</button></form>
+ <div class="line-branch-choices">${choices.map((entry,i)=>`<button type="button" data-destination="${i}"><b>${turn}${esc(entry.move)} · ${esc(entry.guide.name)}</b>${entry.preparation?`<small>이어 둘 수 · ${esc(entry.preparation)}</small>`:''}</button>`).join('')}</div>`;
+ dialog.querySelectorAll('[data-destination]').forEach(button=>button.onclick=()=>{
+  const entry=choices[Number(button.dataset.destination)];
+  const query=new URLSearchParams({side:researchSide,line:entry.index,ply:entry.ply});
+  dialog.close();
+  location.hash='opening/'+entry.guide.id+'?'+query.toString();
+ });
+ dialog.showModal();
+}
+function showBranches(label,choices){
+ const dialog=lineDialog();
  const turn = Math.floor(step/2)+1+(step%2?'…':'.');
  const nextMove = line[step];
  dialog.innerHTML=`<form method="dialog" class="help-heading"><h2 id="line-branch-title">${label}</h2><button class="help-close" aria-label="닫기">×</button></form>
@@ -198,5 +235,16 @@ function library(initial=''){document.title='오프닝 도감 · 오프닝 아�
 function compare(){document.title='출처별 평가 · 오프닝 아틀라스';$('#main').innerHTML=`<h1>출처별 평가</h1><p class="subtitle">학습 목록에 남긴 ${guides.length}개만 비교합니다.</p><details class="compact-detail"><summary>선정 기준과 척도 차이</summary><p>${ratingPolicy}</p><p>히카루·고담의 상위 세 구간은 유지, Really, Bro·Tricks Only·Garbage는 제외 구간으로 사용합니다. 객관적 강함의 순위가 아닙니다.</p></details><div class="table-wrap"><table><thead><tr><th>오프닝</th><th>체스프릭</th><th>히카루·고담</th></tr></thead><tbody>${guides.map(g=>`<tr><td><a href="#opening/${g.id}">${esc(g.name)}</a><small class="muted"> · ${esc(g.category)}</small></td><td>${esc(g.cf)}</td><td>${esc(g.hk)}</td></tr>`).join('')}</tbody></table></div>`;}
 function principles(){$('#main').innerHTML=`<h1>다른 수를 만났을 때</h1><p class="subtitle">수순을 외워서 이어 두기 전에 네 가지를 확인하세요.</p>${[['위협부터','체크·잡기·강한 위협이 있으면 먼저 처리합니다.'],['중앙 구조','중앙이 열렸는지 닫혔는지, 어느 폰 브레이크가 가능한지 확인합니다.'],['전개와 킹','덜 활동적인 말을 개선하고, 중앙을 열기 전 내 킹을 점검합니다.'],['후보 비교','실전 대응에서 상대 수를 선택하고, 내 후보와 후속 응수를 계산합니다.']].map(([t,s],i)=>`<div class="principle"><div class="num">0${i+1}</div><div><h2>${t}</h2><p>${s}</p></div></div>`).join('')}<a href="#opening/italian" class="primary">이탈리안에서 연습 →</a>`;}
 function savedPage(){const gs=guides.filter(g=>saved.includes(g.id));$('#main').innerHTML=`<h1>저장한 오프닝</h1><p class="small muted">현재 학습 목록의 저장 항목입니다. 이 브라우저에 보관됩니다.</p><div class="cards">${gs.map(g=>`<a class="card" href="#opening/${g.id}"><h3>${esc(g.name)} <span class="opening-side">(${sideTitle(g)})</span></h3><p>${esc(lessons[g.id].summary)}</p></a>`).join('')}</div>${!gs.length?'<p class="empty">저장한 오프닝이 없습니다.</p>':''}`;}
-function route(){const hash=decodeURIComponent(location.hash.slice(1)||'home');disposeHome?.();disposeHome=null;stop();cancelAnalysis();active=null;setMenu(false,false);document.body.classList.toggle('home-view',hash==='home');if(hash==='home'){disposeHome=mountHome(g=>mountPurpose(g));}else if(hash.startsWith('opening/')){const g=guides.find(g=>g.id===hash.slice(8));if(g)opening(g);else{library();toast('선정 기준에서 제외된 오프닝입니다. 남긴 목록을 확인하세요.');}}else if(hash==='strategy-compare'){strategyCompare();document.title='전략 비교 · 오프닝 아틀라스';}else if(hash==='compare')compare();else if(hash==='sources'){$('#main').innerHTML=sourceNotes(sources);}else if(hash==='saved')savedPage();else if(hash==='principles')principles();else library();if(hash!=='home')mountPurpose(active);sidebar();document.querySelectorAll('.drawer-nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+hash||(a.hash==='#library'&&active)));window.scrollTo(0,0);}
+function treePage(side){
+ const title=side==='w'?'오프닝 트리':'디펜스 트리';
+ const image=side==='w'?'white-opening-tree.png':'black-defense-tree.png';
+ document.title=title+' · 오프닝 아틀라스';
+ $('#main').innerHTML=`<h1>${title}</h1><figure class="opening-tree"><a href="./assets/${image}" target="_blank" rel="noopener" aria-label="${title} 크게 보기"><img src="./assets/${image}" alt="${title} · 대표 수순과 검증된 전환"></a><figcaption>이미지를 누르면 크게 볼 수 있습니다.</figcaption></figure>`;
+}
+function route(){const hash=decodeURIComponent(location.hash.slice(1)||'home');disposeHome?.();disposeHome=null;stop();cancelAnalysis();active=null;setMenu(false,false);document.body.classList.toggle('home-view',hash==='home');if(hash==='home'){disposeHome=mountHome(g=>mountPurpose(g));}else if(hash.startsWith('opening/')){const [id,query]=hash.slice(8).split('?');
+ const params=new URLSearchParams(query),side=params.get('side');
+ const index=Number(params.get('line')),ply=Number(params.get('ply'));
+ const g=guides.find(g=>g.id===id);
+ const arrival=(side==='w'||side==='b')&&Number.isInteger(index)&&index>=0&&Number.isInteger(ply)&&ply>=0?{side,index,ply}:null;
+ if(g)opening(g,arrival);else{library();toast('선정 기준에서 제외된 오프닝입니다. 남긴 목록을 확인하세요.');}}else if(hash==='strategy-compare'){strategyCompare();document.title='전략 비교 · 오프닝 아틀라스';}else if(hash==='compare')compare();else if(hash==='sources'){$('#main').innerHTML=sourceNotes(sources);}else if(hash==='saved')savedPage();else if(hash==='opening-tree')treePage('w');else if(hash==='defense-tree')treePage('b');else if(hash==='principles')principles();else library();if(hash!=='home')mountPurpose(active);sidebar();document.querySelectorAll('.drawer-nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+hash||(a.hash==='#library'&&active)));window.scrollTo(0,0);}
 window.addEventListener('hashchange',route);route();
