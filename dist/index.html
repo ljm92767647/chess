@@ -1,5 +1,73 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="한국어 체스 오프닝 도감. 수순의 목적, 폰 구조, 말의 역할과 미들게임 계획을 연결하며 배우는 한국어 체스 사이트."><title>오프닝 아틀라스 · 체스 오프닝 도감</title><link rel="stylesheet" href="style.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c64dc'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='48' fill='white'%3E♞%3C/text%3E%3C/svg%3E"></head>
-<body><header><button id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="#home"><span class="logo">♞</span><span>오프닝 <b>아틀라스</b><small>CHESS OPENING LIBRARY</small></span></a></header>
-<button id="menu-backdrop" class="menu-backdrop" aria-label="메뉴 닫기" tabindex="-1" hidden></button><aside id="sidebar" aria-label="메뉴와 오프닝 탐색" inert><div class="drawer-heading"><b>메뉴</b><button id="menu-close" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><nav class="drawer-nav" aria-label="주요 메뉴"><a href="#home">오프닝 선택</a><a href="#library">오프닝 도감</a><a href="#strategy-compare">전략 비교</a><a href="#compare">티어 비교</a><a href="#principles">학습 가이드</a><a href="#sources">출처</a><a href="#saved">저장한 오프닝</a><a href="#opening-tree">오프닝 트리</a><a href="#defense-tree">디펜스 트리</a></nav><div class="drawer-explore"><div class="side-title">오프닝 탐색 <span id="guide-count"></span></div><label class="search"><span>⌕</span><input id="search" placeholder="이름 또는 수순 검색" aria-label="오프닝 검색"></label><form id="opening-filters" aria-label="오프닝 필터"></form><div id="side-list" aria-live="polite"></div></div></aside>
-<main id="page"><section id="purpose-banner" aria-label="오프닝의 공통 목적"></section><div id="main"></div></main><div id="toast" role="status"></div><link rel="stylesheet" href="focus.css?v=20261020-spacing3"><link rel="stylesheet" href="atlas.css?v=20261203-goals"><script type="module" src="app.js?v=20261203-core"></script><script type="module" src="atlas.js?v=20261202-branches"></script></body></html>
+<body><header><button id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="#home"><span class="logo">♞</span><span>오프닝 <b>아틀라스</b><small>CHESS OPENING LIBRARY</small></span></a>
+<button type="button" id="study-guide-toggle" aria-label="학습 가이드 열기" title="학습 가이드" aria-haspopup="dialog" aria-controls="study-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v17m-4 0h8M4 7h16M5 7l-3 6h6L5 7Zm14 0-3 6h6l-3-6ZM2 13a3 3 0 0 0 6 0m8 0a3 3 0 0 0 6 0"/></svg></button></header>
+<button id="menu-backdrop" class="menu-backdrop" aria-label="메뉴 닫기" tabindex="-1" hidden></button><aside id="sidebar" aria-label="메뉴와 오프닝 탐색" inert><div class="drawer-heading"><b>메뉴</b><button id="menu-close" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<nav class="drawer-nav" aria-label="주요 메뉴">
+  <a href="#home">오프닝 선택</a>
+  <a href="#library">오프닝 도감</a>
+  <a href="#saved">저장한 오프닝</a>
+  <a href="#opening-tree">오프닝 트리</a>
+  <a href="#defense-tree">디펜스 트리</a>
+  <a href="#strategy-compare">전략 비교</a>
+  <a href="#compare">티어 비교</a>
+  <a href="#sources">출처</a>
+</nav><div class="drawer-explore"><div class="side-title">오프닝 탐색 <span id="guide-count"></span></div><label class="search"><span>⌕</span><input id="search" placeholder="이름 또는 수순 검색" aria-label="오프닝 검색"></label><form id="opening-filters" aria-label="오프닝 필터"></form><div id="side-list" aria-live="polite"></div></div></aside>
+<main id="page"><section id="purpose-banner" aria-label="오프닝의 공통 목적"></section><div id="main"></div></main>
+<dialog id="study-guide" aria-labelledby="study-guide-title">
+  <div class="study-guide-heading">
+    <h2 id="study-guide-title">실전에서 다음 수를 고르는 법</h2>
+    <form method="dialog"><button type="submit" aria-label="학습 가이드 닫기" autofocus>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button></form>
+  </div>
+  <div class="study-guide-content">
+    <section>
+      <h3>1. 상대의 마지막 수가 만든 위협부터 확인한다</h3>
+      <p>상대가 말을 옮기면 <strong>새로 공격하는 곳</strong>과 <strong>그 말이 떠나면서 열린 길</strong>을 함께 봅니다.</p>
+      <p class="study-guide-prompt"><strong>내가 원래 두려던 수를 두면 상대가 바로 체크를 걸거나 내 말을 잡거나 중요한 칸으로 들어올 수 있나?</strong></p>
+      <p>런던에서 흑이 <code>…Ne4</code>를 두면 나이트가 백의 <code>e4</code> 돌파를 막고 <code>c3</code> 폰도 공격합니다. 당장 <code>c3</code>에서 손해가 생기는지 살핀 뒤 <code>e4</code>를 다시 열 수 있는지 봅니다.</p>
+    </section>
+    <section>
+      <h3>2. 킹 안전부터 확인하고 포지션을 판단한다</h3>
+      <table role="table" aria-label="포지션 판단 기준">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">기준</th><th role="columnheader" scope="col">보드에서 볼 것</th><th role="columnheader" scope="col">실제로 고를 수</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">킹 안전</th><td role="cell">어느 킹이 더 노출돼 있나? 상대 퀸·룩·비숍이 들어올 길이 있나?</td><td role="cell">내 킹이 위험하면 길을 막거나 핵심 공격 기물을 교환합니다. 상대 킹이 중앙에 있고 내 전개가 앞서면 중앙을 여는 수를 살핍니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">중앙과 공간</th><td role="cell"><code>d4·e4·d5·e5</code>를 누가 통제하나? 전진한 중앙 폰은 지킬 수 있나?</td><td role="cell">내 중앙이 튼튼하면 확보한 공간에 말을 배치합니다. 상대 중앙이 강하면 그 중앙을 받치는 폰부터 압박합니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">기물 활동성</th><td role="cell">움직일 곳이 적고 공격이나 수비에도 참여하지 못하는 내 말은 무엇인가?</td><td role="cell">그 말에 역할을 줍니다. 룩은 열린 파일에, 나이트는 상대 폰이 쫓아낼 수 없는 칸에 둘 수 있습니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">폰 구조와 약점</th><td role="cell">상대가 지키기 어려운 폰이나 칸이 있나? 내 말이 거기에 닿을 수 있나?</td><td role="cell">닿을 수 있으면 기물을 모아 압박합니다. 길이 막혔다면 어느 폰을 교환해야 길이 열리는지 봅니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">주도권</th><td role="cell">누가 위협을 만들고, 누가 대응하느라 시간을 쓰고 있나?</td><td role="cell">위협을 만들 수 있으면 압박을 이어갑니다. 상대의 위협이 계속되면 공격하는 말을 교환하거나 진입로를 막습니다.</td></tr>
+        </tbody>
+      </table>
+      <h4>교환할 때는 점수와 남은 포지션을 함께 본다</h4>
+      <table class="study-guide-material" aria-label="기물 점수와 교환 기준">
+        <thead><tr><th scope="col">기물</th><th scope="col">기본 점수</th><th scope="col">교환할 때 확인할 것</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">폰</th><td>1</td><td>중앙이나 킹을 지키나? 교환 뒤 승격을 노릴 통과폰이 생기나?</td></tr>
+          <tr><th scope="row">나이트</th><td>3</td><td>상대 폰이 쫓아낼 수 없는 칸에 있나? 중요한 수비를 맡고 있나?</td></tr>
+          <tr><th scope="row">비숍</th><td>3</td><td>열린 대각선에서 활약하나? 교환하면 킹 주변이 약해지나?</td></tr>
+          <tr><th scope="row">룩</th><td>5</td><td>열린 파일에서 활동하나? 교환 뒤 그 파일을 누가 차지하나?</td></tr>
+          <tr><th scope="row">퀸</th><td>9</td><td>교환하면 어느 쪽의 공격이 약해지나? 누가 더 나은 엔드게임을 얻나?</td></tr>
+          <tr><th scope="row">킹</th><td>없음</td><td>교환 뒤 내 킹이 안전한가? 엔드게임에서 어느 킹이 폰 싸움에 먼저 참여하나?</td></tr>
+        </tbody>
+      </table>
+      <p><strong>점수는 되잡기가 끝난 뒤에 셉니다.</strong> 룩으로 나이트를 잡고 상대 폰이 되잡으면 <code>3 − 5 = −2점</code>입니다. 점수가 같으면 누가 되잡고, 어느 길이 열리고, 남은 말 중 누가 더 활동하기 좋아지는지 봅니다.</p>
+      <p>런던에서 <code>…Ne4 Nxe4 dxe4</code>로 나이트를 하나씩 교환하면 점수는 같습니다. 하지만 흑 폰이 <code>e4</code>를 계속 막고 백의 <code>f3</code> 나이트까지 공격합니다. 교환 전에 <strong>f3 나이트를 어디로 옮길지, 그 뒤 e4 폰을 압박할 수 있는지</strong>까지 살핍니다.</p>
+    </section>
+    <section>
+      <h3>3. 판단을 다음 수와 계획으로 연결한다</h3>
+      <table role="table" class="study-guide-plans" aria-label="상황에 따른 다음 계획">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">판단</th><th role="columnheader" scope="col">현재 상황</th><th role="columnheader" scope="col">이번에 할 일</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">계획 유지</th><td role="cell">강한 응수 뒤에도 원래 목표를 바로 실행할 수 있다.</td><td role="cell"><code>e4</code>를 두고 상대가 잡아도 되잡아 중앙을 활용할 수 있다면 <code>e4</code>를 검토합니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">순서 조정</th><td role="cell">목표는 살아 있고 먼저 해결할 일이 있다.</td><td role="cell">공격받는 비숍을 먼저 피하거나 교환합니다. 상대 응수 뒤에도 <code>e4</code>를 지원할 수 있는지 봅니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">판단 보류</th><td role="cell">원래 목표를 이어갈 방법이 아직 보이지 않는다.</td><td role="cell">급한 위협을 막거나 길을 막는 말을 압박합니다. 상대의 다음 수를 본 뒤 목표를 다시 살핍니다.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">새 계획 검토</th><td role="cell">원래 목표의 표적이나 실행 수단이 사라졌다.</td><td role="cell"><code>exd4</code>로 e폰이 d파일에 갔다면 e파일에 룩을 둘 수 있는지 봅니다. 표적이 없으면 가장 활동이 부족한 말을 개선합니다.</td></tr>
+        </tbody>
+      </table>
+      <p class="study-guide-prompt"><strong>상대의 가장 강한 응수 뒤에도 안전한가? 그다음 내 말은 무엇을 할 수 있는가?</strong></p>
+    </section>
+  </div>
+</dialog>
+<div id="toast" role="status"></div><link rel="stylesheet" href="focus.css?v=20261020-spacing3"><link rel="stylesheet" href="atlas.css?v=20261203-study-guide"><script type="module" src="app.js?v=20261203-study-guide"></script><script type="module" src="atlas.js?v=20261202-branches"></script></body></html>

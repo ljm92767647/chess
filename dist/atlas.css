@@ -460,3 +460,87 @@ html.atlas #branch-controls button{width:auto!important;height:auto!important;mi
 .decision-card.choice-pending .choice-options .chosen-choice{background:#514538;color:white;border-color:#514538}
 .candidate-kind.kind-plan{color:#28634d}
 .candidate-kind.kind-engine{color:#285389}
+
+/* Learning guide and move controls */
+html.atlas header #study-guide-toggle{
+  display:grid;place-items:center;flex:none;width:40px;height:40px;margin-left:auto;padding:0;
+  background:transparent;border:1px solid var(--ln);color:var(--mut)
+}
+#study-guide-toggle svg,.study-guide-heading svg{display:block;width:22px;height:22px}
+html.atlas #study-guide-toggle:hover,html.atlas #study-guide-toggle:focus-visible{
+  color:var(--ac);border-color:var(--ac)
+}
+body:has(#study-guide[open]){overflow:hidden}
+#study-guide{
+  width:min(860px,calc(100% - 36px));max-width:none;max-height:calc(100dvh - 36px);
+  padding:0;border:1px solid var(--ln);background:var(--sf);color:var(--ink);overflow:hidden
+}
+#study-guide[open]{display:flex;flex-direction:column}
+#study-guide::backdrop{background:rgb(25 22 19 / .54)}
+.study-guide-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 24px;border-bottom:1px solid var(--ln);background:var(--sf2)
+}
+.study-guide-heading h2{font-size:clamp(17px,3vw,23px);line-height:1.35;margin:0}
+.study-guide-heading button{
+  display:grid;place-items:center;width:38px;height:38px;padding:0;
+  background:transparent;border:1px solid var(--ln);color:var(--mut)
+}
+.study-guide-heading button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.study-guide-content{padding:20px 24px 24px;overflow:auto;overscroll-behavior:contain;font-size:14px;line-height:1.65}
+.study-guide-content section+section{border-top:1px solid var(--ln);margin-top:20px;padding-top:20px}
+.study-guide-content h3{font-size:16px;line-height:1.4;margin:0 0 10px}
+.study-guide-content h4{font-size:14px;margin:18px 0 8px}
+.study-guide-content p{margin:9px 0}
+.study-guide-content p:last-child{margin-bottom:0}
+.study-guide-content code{white-space:normal;overflow-wrap:anywhere}
+.study-guide-prompt{background:var(--ac2);border-inline-start:2px solid var(--ac);padding:8px 10px}
+.study-guide-content table{width:100%;table-layout:fixed;border-collapse:collapse;margin:0}
+.study-guide-content th,.study-guide-content td{
+  padding:8px 10px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere
+}
+.study-guide-content thead th{background:var(--sf2);color:var(--mut);font-size:.93em}
+.study-guide-content th:first-child{width:20%}
+.study-guide-content th:nth-child(2){width:35%}
+.study-guide-material th:first-child,.study-guide-material th:nth-child(2){width:16%}
+.study-guide-material th:nth-child(2),.study-guide-material td:nth-child(2){text-align:center}
+.study-guide-plans tbody th{color:var(--ac)}
+
+html.atlas .board-controls .steps{align-items:center}
+html.atlas .board-controls .steps button{display:grid;place-items:center;height:38px;padding:0;flex:none}
+html.atlas .steps :is(#start,#end){width:34px}
+html.atlas .steps :is(#prev,#next){width:56px;height:42px}
+html.atlas .steps #play{width:40px}
+.steps svg{display:block;width:19px;height:19px}
+.steps :is(#prev,#next) svg{width:25px;height:25px}
+
+@media(max-width:700px){
+  html.atlas header #study-guide-toggle{width:36px;height:36px}
+  #study-guide{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+  .study-guide-heading{padding:10px 12px}
+  .study-guide-content{padding:14px 12px 17px;font-size:13px;line-height:1.55}
+  .study-guide-content h3{font-size:15px}
+  .study-guide-content th,.study-guide-content td{padding:7px 5px}
+  .study-guide-content th:first-child{width:23%}
+  .study-guide-content th:nth-child(2){width:34%}
+  .study-guide-material th:first-child,.study-guide-material th:nth-child(2){width:19%}
+  .study-guide-content table:not(.study-guide-material),
+  .study-guide-content table:not(.study-guide-material) :is(thead,tbody){display:block}
+  .study-guide-content table:not(.study-guide-material) tr{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    border-bottom:1px solid var(--ln)
+  }
+  .study-guide-content table:not(.study-guide-material) th{width:auto}
+  .study-guide-content table:not(.study-guide-material) thead th:first-child{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+  .study-guide-content table:not(.study-guide-material) tbody th{
+    grid-column:1/-1;padding-block:6px;background:var(--sf2)
+  }
+  .study-guide-content table:not(.study-guide-material) :is(th,td){border-bottom:0;padding-inline:7px}
+  .study-guide-content table:not(.study-guide-material) :is(td:last-child,thead th:last-child){
+    border-inline-start:1px solid var(--ln2)
+  }
+  html.atlas .steps :is(#start,#end){width:32px}
+  html.atlas .steps :is(#prev,#next){width:48px}
+}
