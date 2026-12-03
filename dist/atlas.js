@@ -9,42 +9,28 @@ import {profile, purposes, directions} from './purposes.js?v=20261202-vienna';
 import {annotations} from './move-reasons.js';
 import {moves, pawnFacts, position} from './lessons.js?v=20261202-branches';
 
-document.documentElement.classList.add('atlas');
-
 /* ---------- 1. 시작 페이지 (처음 들어올 때만) ---------- */
 (function splash(){
-  if (sessionStorage.getItem('atlasStarted') === '1') return;
-  const el = document.createElement('div');
-  el.className = 'atlas-splash on';
-  el.innerHTML =
-    '<img src="assets/start-bg.jpg" alt="" aria-hidden="true">' +
-    '<span class="sc"></span>' +
-    '<div class="in"><p class="k">Chess Opening Library</p>' +
-    '<h1>Opening Atlas</h1><p class="ko">오프닝 아틀라스</p><span class="ln"></span>' +
-    '<button type="button" id="atlas-start">START</button></div>' +
-    '<p class="ft">목적을 이해하고, 다른 수에도 계획을 이어간다</p>';
-  document.body.append(el);
-  document.documentElement.classList.add('atlas-locked');
-  const go = () => {
-    sessionStorage.setItem('atlasStarted', '1');
-    el.style.transition = 'opacity .5s ease';
-    el.style.opacity = '0';
-    document.documentElement.classList.remove('atlas-locked');
-    setTimeout(() => el.remove(), 520);
-  };
-  el.querySelector('#atlas-start').addEventListener('click', go);
-  addEventListener('keydown', e => {
-    if (el.isConnected && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); }
-  });
-})();
-
-/* ---------- 2. 좌상단 로고는 항상 오프닝 선택 화면으로 ---------- */
-(function brand(){
-  const a = document.querySelector('header .brand');
-  if (!a) return;
-  a.setAttribute('href', '#home');
-  const span = a.querySelector('span:not(.logo)');
-  if (span) span.innerHTML = 'OPENING <b>ATLAS</b><small>체스 오프닝 라이브러리</small>';
+  const root = document.documentElement;
+  const el = document.querySelector('.atlas-splash');
+  if (!root.classList.contains('atlas-locked')) {
+    el.remove();
+    return;
+  }
+  const button = el.querySelector('#atlas-start');
+  button.disabled = false;
+  if (!document.querySelector('dialog[open]')) button.focus({preventScroll:true});
+  button.addEventListener('click', () => {
+    try { sessionStorage.setItem('atlasStarted', '1'); } catch {}
+    root.classList.remove('atlas-locked');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.remove();
+      return;
+    }
+    el.inert = true;
+    el.addEventListener('animationend', () => el.remove(), {once:true});
+    el.classList.add('is-leaving');
+  }, {once:true});
 })();
 
 /* ---------- 3. 공통 도구 ---------- */
@@ -400,5 +386,6 @@ function paint(){
 const mo = new MutationObserver(() => requestAnimationFrame(paint));
 mo.observe(document.getElementById('page') || document.body, {childList: true, subtree: true});
 addEventListener('hashchange', () => setTimeout(paint, 60));
+document.addEventListener('atlas:route-rendered', paint);
 document.addEventListener('click', () => setTimeout(paint, 40), true);
 paint();

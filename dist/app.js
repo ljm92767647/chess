@@ -398,4 +398,26 @@ function route(){const guideLink=location.hash==='#principles';
  const g=guides.find(g=>g.id===id);
  const arrival=(side==='w'||side==='b')&&Number.isInteger(index)&&index>=0&&Number.isInteger(ply)&&ply>=0?{side,index,ply,prefix:params.get('prefix')?.split(' ').filter(Boolean)}:null;
  if(g)opening(g,arrival);else{library();toast('선정 기준에서 제외된 오프닝입니다. 남긴 목록을 확인하세요.');}}else if(hash==='strategy-compare'){strategyCompare();document.title='전략 비교 · 오프닝 아틀라스';}else if(hash==='compare')compare();else if(hash==='sources'){$('#main').innerHTML=sourceNotes(sources);}else if(hash==='saved')savedPage();else if(hash==='opening-tree')treePage('w');else if(hash==='defense-tree')treePage('b');else library();if(hash!=='home')mountPurpose(active);sidebar();document.querySelectorAll('.drawer-nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+hash||(a.hash==='#library'&&active)));window.scrollTo(0,0);if(guideLink)openStudyGuide();}
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',()=>{
+ const animate=document.body.classList.contains('home-view')&&location.hash.startsWith('#opening/')&&
+  !document.documentElement.classList.contains('atlas-locked')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!animate){route();return;}
+ const render=()=>{
+  route();
+  document.dispatchEvent(new Event('atlas:route-rendered'));
+ };
+ if(document.startViewTransition){
+  const root=document.documentElement;
+  root.classList.add('atlas-page-fade');
+  const finish=()=>root.classList.remove('atlas-page-fade');
+  const transition=document.startViewTransition(render);
+  transition.ready.catch(()=>{}); // A resize can cancel the animation while still rendering the page.
+  transition.finished.then(finish,finish);
+ }else{
+  render();
+  const page=$('#page');
+  page.classList.add('atlas-page-enter');
+  page.addEventListener('animationend',()=>page.classList.remove('atlas-page-enter'),{once:true});
+ }
+});
+route();

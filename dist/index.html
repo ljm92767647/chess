@@ -1,6 +1,33 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="한국어 체스 오프닝 도감. 수순의 목적, 폰 구조, 말의 역할과 미들게임 계획을 연결하며 배우는 한국어 체스 사이트."><title>오프닝 아틀라스 · 체스 오프닝 도감</title><link rel="stylesheet" href="style.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c64dc'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='48' fill='white'%3E♞%3C/text%3E%3C/svg%3E"></head>
-<body><header><button id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="#home"><span class="logo">♞</span><span>오프닝 <b>아틀라스</b><small>CHESS OPENING LIBRARY</small></span></a>
+<html lang="ko" class="atlas"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="한국어 체스 오프닝 도감. 수순의 목적, 폰 구조, 말의 역할과 미들게임 계획을 연결하며 배우는 한국어 체스 사이트."><title>오프닝 아틀라스 · 체스 오프닝 도감</title><link rel="stylesheet" href="style.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c64dc'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='48' fill='white'%3E♞%3C/text%3E%3C/svg%3E">
+<style>html.atlas{background:#f1eee5;color:#191613}html.atlas.atlas-locked{background:#140f0c!important}</style>
+<script>
+  try {
+    if (sessionStorage.getItem('atlasStarted') !== '1') document.documentElement.classList.add('atlas-locked');
+  } catch {
+    document.documentElement.classList.add('atlas-locked');
+  }
+</script>
+<link rel="stylesheet" href="focus.css?v=20261020-spacing3">
+<link rel="stylesheet" href="atlas.css?v=20261203-fade">
+</head>
+<body>
+<div class="atlas-splash">
+  <picture>
+    <source media="(orientation: portrait) and (max-width: 860px)" srcset="assets/start-bg-portrait.jpg">
+    <img src="assets/start-bg.jpg" alt="" aria-hidden="true" loading="lazy">
+  </picture>
+  <span class="sc"></span>
+  <div class="in">
+    <p class="k">Chess Opening Library</p>
+    <h1>Opening Atlas</h1>
+    <p class="ko">오프닝 아틀라스</p>
+    <span class="ln"></span>
+    <button type="button" id="atlas-start" disabled>START</button>
+  </div>
+  <p class="ft">목적을 이해하고, 다른 수에도 계획을 이어간다</p>
+</div>
+<header><button id="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="#home"><span class="logo">♞</span><span>OPENING <b>ATLAS</b><small>체스 오프닝 라이브러리</small></span></a>
 <button type="button" id="study-guide-toggle" aria-label="학습 가이드 열기" title="학습 가이드" aria-haspopup="dialog" aria-controls="study-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v17m-4 0h8M4 7h16M5 7l-3 6h6L5 7Zm14 0-3 6h6l-3-6ZM2 13a3 3 0 0 0 6 0m8 0a3 3 0 0 0 6 0"/></svg></button></header>
 <button id="menu-backdrop" class="menu-backdrop" aria-label="메뉴 닫기" tabindex="-1" hidden></button><aside id="sidebar" aria-label="메뉴와 오프닝 탐색" inert><div class="drawer-heading"><b>메뉴</b><button id="menu-close" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <nav class="drawer-nav" aria-label="주요 메뉴">
@@ -70,4 +97,4 @@
     </section>
   </div>
 </dialog>
-<div id="toast" role="status"></div><link rel="stylesheet" href="focus.css?v=20261020-spacing3"><link rel="stylesheet" href="atlas.css?v=20261203-controls"><script type="module" src="app.js?v=20261203-verdicts"></script><script type="module" src="atlas.js?v=20261202-branches"></script></body></html>
+<div id="toast" role="status"></div><script type="module" src="app.js?v=20261203-fade"></script><script type="module" src="atlas.js?v=20261203-fade"></script></body></html>
