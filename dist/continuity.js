@@ -3,6 +3,7 @@ import {objectiveAction,objectiveActive,objectiveLost,objectiveProgress,objectiv
 import {profileEvidence} from './profile-continuity.js?v=20261203-core';
 
 export const SEARCH_MODES={fast:{label:'빠른 대응 탐색',mainMs:3500,planMs:2500},deep:{label:'깊은 대응 탐색',mainMs:18000,planMs:12000}};
+export const CONTINUATION_LABELS={maintain:'계획 유지',prepare:'순서 조정',new:'새 계획 검토',pending:'판단 보류'};
 
 export function planContext(line,side,objective,route,name,profile){
  const reference=new Chess();
@@ -120,7 +121,7 @@ export function continuationAdvice(d,result,side,explain){
  if(!meta)return null;
  const {status,reason,objective}=meta;
  const x=result.planCandidates?.[0]??result.candidates[0];
- const verdict={maintain:'계획 유지',prepare:'순서 조정',new:'새 계획 검토',pending:'판단 보류'}[status];
+ const verdict=CONTINUATION_LABELS[status];
  const selected={maintain:'continue',prepare:'respond',new:'switch',pending:'pending'}[status];
  return {...d,planName:meta.name||d.planName,checked:status!=='pending',selected,verdict,because:reason,objective,
   first:`${x.san} · ${explain(x.san)}`,example:x.san,pvSummary:x.pv.slice(0,4).join(' → '),

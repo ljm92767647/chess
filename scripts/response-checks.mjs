@@ -43,10 +43,14 @@ for(const [id,side,notation,kind,firstMove] of [
   for(const san of branch.pv) game.move(san);
   const fen = board(notation).fen();
   const legal = new Chess(fen).moves().slice(0,3).map(san => ({san,pv:[san]}));
-  const result = {planCandidates:[legal[0],legal[1]], candidates:[legal[1],legal[2]]};
+  const shared = {...legal[1],objectiveCheck:{status:'prepare',reason:'같은 목표 준비'}};
+  const result = {planCandidates:[legal[0],shared], candidates:[shared,legal[2]]};
   assert.deepEqual(responseCandidates(fen,routes,result).slice(0,3).map(choice => choice.kind),[kind,'plan','engine']);
-  assert.deepEqual(responseCandidates(fen,routes,result).slice(3,5).map(choice => choice.kind),['plan','engine']);
-  assert.deepEqual(responseCandidates(fen,[],result).map(choice => choice.kind),['plan','engine','plan','engine']);
+  const calculated = responseCandidates(fen,[],result);
+  assert.deepEqual(calculated.map(choice => choice.kind),['plan','engine','plan']);
+  assert.deepEqual(calculated.map(choice => choice.san),[legal[0].san,legal[2].san,legal[1].san]);
+  assert.deepEqual(calculated[2].objectiveCheck,shared.objectiveCheck);
+  assert.deepEqual(responseCandidates(fen,[],{planCandidates:[shared],candidates:[shared]}).map(choice => choice.kind),['plan']);
   assert.equal(responseCandidates(fen,[],{candidates:legal})[0].kind,'engine');
 }
 console.log('Response priorities, exact transition positions, both colors and branch reselection passed.');

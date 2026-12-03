@@ -49,6 +49,9 @@ export function responseCandidates(fen, entries, result) {
     return [{san:pv[0],pv,kind:choice.kind,destination:choice}];
   });
   const plans = (result?.planCandidates ?? []).map(candidate => ({...candidate,kind:'plan'}));
-  const engines = (result?.candidates ?? []).slice(0,5).map(candidate => ({...candidate,kind:'engine'}));
+  const planMoves = new Set(plans.map(candidate => candidate.san));
+  const engines = (result?.candidates ?? []).slice(0,5)
+    .filter(candidate => !planMoves.has(candidate.san))
+    .map(candidate => ({...candidate,kind:'engine'}));
   return [branches[0],plans[0],engines[0],...plans.slice(1),...engines.slice(1),...branches.slice(1)].filter(Boolean);
 }
