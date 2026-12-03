@@ -285,8 +285,9 @@ html.atlas #carousel-title .opening-side{font-family:var(--sans)!important;font-
   vertical-align:baseline!important;margin-left:.6em}
 html.atlas .preview-frame{background:#3A3225!important;box-shadow:none!important;padding:14px!important}
 html.atlas .carousel-card{box-shadow:none!important;background:none!important}
-html.atlas .carousel-arrow{background:none!important;border:1px solid var(--ln)!important;
+html.atlas .carousel-arrow{display:grid;place-items:center;padding:0;background:none!important;border:1px solid var(--ln)!important;
   color:var(--mut)!important;box-shadow:none!important;width:42px!important;height:42px!important}
+.carousel-arrow svg{display:block;width:24px;height:24px}
 html.atlas .carousel-arrow:hover{border-color:var(--ac)!important;color:var(--ac)!important}
 html.atlas #carousel-count{font:500 10.5px/1 var(--sans)!important;letter-spacing:.2em!important;
   color:var(--mut2)!important}
@@ -509,7 +510,7 @@ body:has(#study-guide[open]){overflow:hidden}
 html.atlas .board-controls .steps{align-items:center}
 html.atlas .board-controls .steps button{display:grid;place-items:center;height:38px;padding:0;flex:none}
 html.atlas .steps :is(#start,#end){width:34px}
-html.atlas .steps :is(#prev,#next){width:56px;height:42px}
+html.atlas .steps :is(#prev,#next){width:56px}
 html.atlas .steps #play{width:40px}
 .steps svg{display:block;width:19px;height:19px}
 .steps :is(#prev,#next) svg{width:25px;height:25px}
