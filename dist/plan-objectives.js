@@ -192,3 +192,38 @@ export function objectiveLost(board,goal,side,reference,start){
  return '';
 }
 
+export function objectiveReady(board,goal,side){
+ const moves=board.moves({verbose:true});
+ if(goal.kind==='file')return fileUsable(board,goal.file,side)&&moves.some(move=>move.piece==='r'&&move.to[0]===goal.file);
+ const breaks=goal.kind==='pressure'
+  ? goal.pairs.filter(([,target])=>pawnAt(board,target,opponent(side))).map(([san])=>san)
+  : (goal.moves??[]);
+ return moves.some(move=>move.piece==='p'&&breaks.includes(move.san.replace(/[+#]$/,'')));
+}
+
+export function londonBreakCheck(board,initial,snapshots){
+ const first=snapshots[0],last=snapshots.at(-1);
+ const alreadyAdvanced=pawnAt(initial,'e4','w')&&pawnAt(board,'e4','w')&&
+  snapshots.every(({reply})=>reply.to!=='e4');
+ const played=snapshots.findIndex(({move,reply},i)=>move.piece==='p'&&move.from[0]==='e'&&move.to==='e4'&&
+  (reply.to!=='e4'||snapshots[i+1]?.move.to==='e4'&&snapshots[i+1].move.captured));
+ if(alreadyAdvanced||played===0)
+  return {status:'maintain',reason:`${first.move.san} 뒤 상대가 ${first.reply.san}로 응수해도 e4로 잡은 중앙을 지키거나 되잡을 수 있습니다.`};
+ if(played>0)
+  return {status:'prepare',reason:`${first.move.san}부터 둔 뒤, 계산에서 e4 돌파까지 이어졌습니다.`};
+ if(last.lost)return {status:'new',reason:'e4 돌파에 쓸 e폰이 남아 있지 않습니다.'};
+
+ const advance=board.moves({verbose:true}).find(move=>move.piece==='p'&&move.from[0]==='e'&&move.san.replace(/[+#]$/,'')==='e4');
+ if(advance&&pawnAt(board,'d4','w')&&controls(board,'e4','w')&&canRecaptureE4(advance.after))
+  return {status:'prepare',reason:`${first.move.san} 뒤 상대의 ${last.reply.san}까지 계산해도 지원받는 e4를 둘 수 있습니다. 실제 돌파의 전술은 둘 차례에 다시 확인하세요.`};
+ const block=board.get('e4');
+ const obstacle=block?.color==='b'?'상대 기물이 e4를 막고 있습니다.':'지원받는 e4 돌파가 이번 수순에서 확인되지 않았습니다.';
+ return {status:'pending',reason:`${first.move.san} → 상대 ${last.reply.san} 뒤 ${obstacle}`};
+}
+
+function canRecaptureE4(fen){
+ const board=new Chess(fen);
+ return board.moves({verbose:true}).filter(move=>move.to==='e4'&&move.captured).every(capture=>
+  new Chess(capture.after).moves({verbose:true}).some(move=>move.to==='e4'&&move.captured));
+}
+

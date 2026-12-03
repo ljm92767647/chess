@@ -82,13 +82,26 @@ assert.match(londonResult.continuation.reason,/Bg3.*e4/);
 const ePawnGone=rank(bishopThreat,[candidate(['Bg3','cxd4','exd4','O-O','Bd3','Nh5'])],londonCtx);
 assert.equal(ePawnGone.candidates[0].objectiveCheck.status,'new');
 assert.equal(ePawnGone.planCandidates.length,0);
+const londonBlocked=rank(bishopThreat,[candidate(['g3','Ne4','Bg2','O-O','Bxd6','Qxd6','Nxe4','dxe4'])],londonCtx);
+assert.equal(londonBlocked.continuation.status,'pending');
+assert.equal(londonBlocked.planCandidates.length,0);
+assert.match(londonBlocked.continuation.reason,/기물이 e4를 막고/);
+const londonReady=rank(bishopThreat,[candidate(['g3','O-O','Bxd6','Qxd6','Bg2','b6','O-O','Ba6'])],londonCtx);
+assert.equal(londonReady.continuation.status,'prepare');
+assert.match(londonReady.continuation.reason,/지원받는 e4/);
+assert.equal(rank(replay('d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6 Nbd2 Bd6 Bg3 Be7'),
+ [candidate(['e4','dxe4','Nxe4','O-O'])],londonCtx).continuation.status,'maintain');
+assert.equal(rank(bishopThreat,[candidate(['g3'])],londonCtx).continuation.status,'pending');
+assert.equal(rank(bishopThreat,[candidate(['Bg3','cxd4','exd4','O-O','Bd3','Nh5'])],
+ londonCtx,{comparisonIncomplete:true}).continuation.status,'pending');
 
 const italian=lessons.italian.cases[0];
 const italianCtx={...withProfile('italian',italian,'w'),objective:{kind:'file',file:'a'}};
 const openGame=replay('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6');
 const alternate=candidate(['Bd3','d6']);
 assert.equal(rank(openGame,[alternate],{...italianCtx,profile:null}).continuation.status,'pending');
-assert.match(rank(openGame,[alternate],italianCtx).continuation.reason,/목적 3개와 방향 2개가 모두/);
+assert.equal(rank(openGame,[alternate],italianCtx).continuation.status,'pending');
+assert.match(rank(openGame,[alternate],italianCtx).continuation.reason,/목적과 방향은 이어지지만.*핵심 목표/);
 const needsImbalance={...italianCtx,profile:{...italianCtx.profile,paths:[...italianCtx.profile.paths,'imbalance']}};
 assert.equal(rank(openGame,[alternate],needsImbalance).continuation.status,'pending');
 assert(!rank(openGame,[candidate(['a3','d6']),{...alternate,score:-60}],italianCtx).planCandidates.some(move=>move.san==='Bd3'));

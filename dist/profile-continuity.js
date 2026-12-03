@@ -1,5 +1,3 @@
-import {Chess} from './chess.js';
-
 const center=['d4','e4','d5','e5'];
 const files=[...'abcdefgh'];
 const opposite=side=>side==='w'?'b':'w';
@@ -58,24 +56,3 @@ export function profileEvidence(board,reference,side,{focus,paths}){
  return [...focus,...paths].filter(id=>conditions[id]);
 }
 
-export function londonBishopCheck(board,start,side,snapshots){
- const pair=snapshots[0],last=snapshots.at(-1);
- if(side!=='w'||pair.move.san!=='Bg3'||!isPawn(start,'e3',side))return null;
- const executed=snapshots.some(({move,reply},index)=>move.from==='e3'&&move.to==='e4'&&
-  (reply.to!=='e4'||snapshots[index+1]?.move.to==='e4'&&snapshots[index+1].move.captured));
- const canPlay=board.moves({verbose:true}).find(move=>move.san==='e4'&&move.from==='e3');
- const supported=isPawn(board,'d4',side)&&nonKingAttack(board,'e4',side);
- if(executed||canPlay&&supported&&canRecaptureE4(canPlay.after)){
-  return {status:'prepare',reason:executed
-   ? `Bg3로 비숍을 피한 뒤, 상대가 ${pair.reply.san}로 응수해도 계산에서 e4를 이어 두었습니다.`
-   : `Bg3로 비숍을 피한 뒤, 상대의 ${last.reply.san}까지 계산해도 d4 기반이 남고 지원받는 e4를 둘 수 있습니다. e4의 전술적 안전은 둘 차례에 다시 확인하세요.`};
- }
- if(last.lost)return {status:'new',reason:last.lost};
- return {status:'pending',reason:`Bg3로 비숍을 피할 수 있습니다. 상대의 ${last.reply.san}까지 계산한 수순에서는 지원받는 e4를 확인하지 못했습니다.`};
-}
-
-function canRecaptureE4(fen){
- const board=new Chess(fen);
- return board.moves({verbose:true}).filter(move=>move.to==='e4'&&move.captured).every(capture=>
-  new Chess(capture.after).moves({verbose:true}).some(move=>move.to==='e4'&&move.captured));
-}

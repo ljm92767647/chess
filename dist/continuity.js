@@ -1,6 +1,6 @@
 import {Chess} from './chess.js';
-import {objectiveAction,objectiveActive,objectiveLost,objectiveProgress} from './plan-objectives.js?v=20261203-directions';
-import {profileEvidence,londonBishopCheck} from './profile-continuity.js?v=20261203-directions';
+import {objectiveAction,objectiveActive,objectiveLost,objectiveProgress,objectiveReady,londonBreakCheck} from './plan-objectives.js?v=20261203-core';
+import {profileEvidence} from './profile-continuity.js?v=20261203-core';
 
 export const SEARCH_MODES={fast:{label:'빠른 대응 탐색',mainMs:3500,planMs:2500},deep:{label:'깊은 대응 탐색',mainMs:18000,planMs:12000}};
 
@@ -32,8 +32,7 @@ function inspectReplies(fen,pv,ctx){
  const inCheck=board.isCheck();
  const snapshots=[];
  const profile=ctx.profile;
- const required=profile?[...profile.focus,...profile.paths]:[];
- const matches=position=>required.length>0&&profileEvidence(position,reference,side,profile).length===required.length;
+ const london=profile?.id==='london'&&side==='w'&&objective.moves?.includes('e4');
  for(let i=0;i+1<pv.length;i+=2){
   const move=board.move(pv[i]);
   const before=new Chess(move.before);
@@ -49,7 +48,7 @@ function inspectReplies(fen,pv,ctx){
    pawn?.type==='p'&&pawn.color===side||reply.to===move.to&&reply.captured==='p'&&
    i+3<pv.length&&board.moves({verbose:true}).some(next=>next.san===pv[i+2]&&next.to===move.to&&next.captured)
   );
-  snapshots.push({move,reply,active,lost,progress,matched:matches(board),confirmed:action&&(
+  snapshots.push({move,reply,active,lost,progress,confirmed:action&&(
    objective.kind==='pressure'?active||resolved
     :['file','control','hold','shelter','king-pressure'].includes(objective.kind)?active
     :objective.kind==='break'?breakConfirmed:/[+#]$/.test(move.san)&&!lost
@@ -57,13 +56,10 @@ function inspectReplies(fen,pv,ctx){
  }
  if(!snapshots.length)return {status:'pending',reason:'이 후보의 상대 응수가 계산되지 않았습니다.'};
  const last=snapshots.at(-1);
- if(profile?.id==='london'&&objective.moves?.includes('e4')){
-  const bishop=londonBishopCheck(board,initial,side,snapshots);
-  if(bishop)return bishop;
- }
+ if(london)return londonBreakCheck(board,initial,snapshots);
  const progressAt=snapshots.findIndex(pair=>pair.progress?.status==='maintain'&&(!last.lost||pair.progress.achieved));
  const realized=snapshots.findIndex(pair=>pair.confirmed||(pair.active&&!started));
- const kept=started&&snapshots.every(pair=>pair.active);
+ const kept=started&&!last.lost&&snapshots.every(pair=>pair.active);
  if(progressAt===0)return snapshots[0].progress;
  if((realized>=0&&!last.lost)||snapshots.some(pair=>pair.confirmed&&(objective.kind==='break'||objective.kind==='pressure'&&pair.move.captured==='p'))||kept){
   const first=snapshots[0];
@@ -79,23 +75,16 @@ function inspectReplies(fen,pv,ctx){
   const first=snapshots[0],later=snapshots[progressAt];
   return {status:'prepare',reason:`${first.move.san} → 상대 ${first.reply.san} 뒤에 목표를 이어갑니다. ${later.progress.reason}`};
  }
- if(!last.lost){
-  const preparation=snapshots[0].progress;
-  if(preparation?.status==='prepare')return preparation;
-  if(last.matched){
-   const first=snapshots[0];
-   const interrupted=snapshots.some(pair=>!pair.matched);
-   const forced=inCheck||/[kq]/.test(first.move.flags)||
-    first.move.piece!=='p'&&initial.isAttacked(first.move.from,side==='w'?'b':'w')&&!initial.isAttacked(first.move.to,side==='w'?'b':'w');
-   return {status:interrupted||forced?'prepare':'maintain',reason:
-    `${first.move.san} → 상대 ${last.reply.san}까지 확인한 국면에서도, 이 오프닝에 표시된 목적 ${profile.focus.length}개와 방향 ${profile.paths.length}개가 모두 이어집니다.`};
-  }
- }
  if(last.lost){
   const initialLoss=objectiveLost(initial,objective,side,reference,initial);
   return {status:'new',reason:initialLoss||`${last.reply.san} 응수 뒤 ${last.lost}`};
  }
- return {status:'pending',reason:'상대 응수 뒤에 목표를 실행할 수 있는 수가 이번 후속 수순에서 확인되지 않았습니다.'};
+ const preparation=snapshots[0].progress;
+ if(preparation?.status==='prepare'&&objectiveReady(board,objective,side))return preparation;
+ const allBadges=profile&&profileEvidence(board,reference,side,profile).length===profile.focus.length+profile.paths.length;
+ return {status:'pending',reason:allBadges
+  ? '강조된 목적과 방향은 이어지지만, 이번 수순에서는 이 변형의 핵심 목표를 실행할 수 있는지 확인하지 못했습니다.'
+  : '상대 응수 뒤에 핵심 목표를 실행할 수 있는 수가 이번 후속 수순에서 확인되지 않았습니다.'};
 }
 
 export function rankContinuations(result,ctx){
@@ -122,7 +111,7 @@ export function rankContinuations(result,ctx){
  else if(comparable.length)reason=comparable.find(candidate=>candidate.objectiveCheck.status==='pending')?.objectiveCheck.reason??reason;
  return {...result,candidates:evaluated,planCandidates:plans.slice(0,3),continuation:{
   status,reason,objective:ctx.objective?.label,goal:ctx.goal,route:ctx.route,name:ctx.name,
-  note:'엔진으로 전술을 확인한 뒤, 변형의 구체적 목표와 오프닝에 강조된 목적·방향이 이어지는지 봅니다. 판단은 계산한 수순 범위에 해당합니다.',
+  note:'엔진으로 전술을 확인한 뒤, 선택한 변형의 핵심 목표를 확인합니다. 상단에 강조된 목적·방향은 참고 정보입니다. 판단은 계산한 수순 범위에 해당합니다.',
  }};
 }
 
