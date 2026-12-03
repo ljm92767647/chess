@@ -39,6 +39,9 @@ $('#menu-close').onclick=()=>setMenu(false);$('#menu-backdrop').onclick=()=>setM
 const studyGuide=$('#study-guide');
 function openStudyGuide(){
  if(studyGuide.open)return;
+ const mobile=matchMedia('(max-width:700px)').matches;
+ studyGuide.querySelector('#study-guide-title').toggleAttribute('autofocus',mobile);
+ studyGuide.querySelector('.study-guide-heading button').toggleAttribute('autofocus',!mobile);
  studyGuide.showModal();
  studyGuide.querySelector('.study-guide-content').scrollTop=0;
 }

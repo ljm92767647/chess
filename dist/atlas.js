@@ -19,7 +19,6 @@ import {moves, pawnFacts, position} from './lessons.js?v=20261202-branches';
   }
   const button = el.querySelector('#atlas-start');
   button.disabled = false;
-  if (!document.querySelector('dialog[open]')) button.focus({preventScroll:true});
   button.addEventListener('click', () => {
     try { sessionStorage.setItem('atlasStarted', '1'); } catch {}
     root.classList.remove('atlas-locked');

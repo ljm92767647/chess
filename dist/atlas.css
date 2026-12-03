@@ -191,6 +191,7 @@ html.atlas-locked body>:is(header,main){visibility:hidden}
   font:600 12px/1 var(--sans,'Inter',sans-serif);letter-spacing:.42em;padding:19px 46px 19px 52px;
   cursor:pointer;transition:background .25s,border-color .25s,color .25s}
 .atlas-splash button:hover{background:#F6F1E8;border-color:#F6F1E8;color:#191613}
+.atlas-splash button:focus-visible{outline:2px solid #F6F1E8;outline-offset:4px}
 .atlas-splash .ft{position:absolute;left:0;right:0;bottom:26px;text-align:center;
   font:400 10px/1 var(--sans,'Inter',sans-serif);letter-spacing:.26em;color:rgba(246,241,232,.4)}
 @media (max-width:760px){
@@ -530,6 +531,7 @@ html.atlas .steps #play{width:40px}
   html.atlas header #study-guide-toggle{width:36px;height:36px}
   #study-guide{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
   .study-guide-heading{padding:10px 12px}
+  #study-guide-title:focus{outline:none}
   .study-guide-content{padding:14px 12px 17px;font-size:13px;line-height:1.55}
   .study-guide-content h3{font-size:15px}
   .study-guide-content th,.study-guide-content td{padding:7px 5px}
