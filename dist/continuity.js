@@ -1,5 +1,5 @@
 import {Chess} from './chess.js';
-import {objectiveAction,objectiveActive,objectiveLost} from './plan-objectives.js?v=20261203-goals';
+import {objectiveAction,objectiveActive,objectiveLost,objectiveProgress} from './plan-objectives.js?v=20261203-tempo';
 
 export const SEARCH_MODES={fast:{label:'빠른 대응 탐색',mainMs:3500,planMs:2500},deep:{label:'깊은 대응 탐색',mainMs:18000,planMs:12000}};
 
@@ -16,7 +16,10 @@ export function planSearchMoves(fen,ctx,example){
  const moves=board.moves({verbose:true});
  const actions=moves.filter(move=>objectiveAction(board,move,objective,side)).map(move=>move.san);
  const castle=moves.find(move=>/[kq]/.test(move.flags))?.san;
- return [...new Set([...actions,example,castle].filter(san=>moves.some(move=>move.san===san)))].slice(0,3);
+ const preparations=moves.filter(move=>['pressure','break'].includes(objective.kind)&&['n','b','r','q'].includes(move.piece)&&
+  (objective.kind==='pressure'?objective.pairs.map(([square])=>square):objective.moves.map(san=>san.slice(-2)))
+   .some(square=>new Chess(move.after).attackers(square,side).includes(move.to))).map(move=>move.san);
+ return [...new Set([...actions,example,...preparations,castle].filter(san=>moves.some(move=>move.san===san)))].slice(0,4);
 }
 
 function inspectReplies(fen,pv,ctx){
@@ -27,10 +30,12 @@ function inspectReplies(fen,pv,ctx){
  const snapshots=[];
  for(let i=0;i+1<pv.length;i+=2){
   const move=board.move(pv[i]);
-  const action=objectiveAction(new Chess(move.before),move,objective,side);
+  const before=new Chess(move.before);
+  const action=objectiveAction(before,move,objective,side);
   const reply=board.move(pv[i+1]);
   const active=objectiveActive(board,objective,side);
   const lost=objectiveLost(board,objective,side,reference,initial);
+  const progress=objectiveProgress(before,move,reply,board,objective,side);
   const resolved=objective.kind==='pressure'&&objective.pairs.some(([from,to])=>
    move.from===from&&move.to===to&&move.captured==='p'||move.to===from&&reply.from===to&&reply.to===from&&reply.captured==='p');
   const pawn=board.get(move.to);
@@ -38,16 +43,18 @@ function inspectReplies(fen,pv,ctx){
    pawn?.type==='p'&&pawn.color===side||reply.to===move.to&&reply.captured==='p'&&
    i+3<pv.length&&board.moves({verbose:true}).some(next=>next.san===pv[i+2]&&next.to===move.to&&next.captured)
   );
-  snapshots.push({move,reply,active,lost,confirmed:action&&(
+  snapshots.push({move,reply,active,lost,progress,confirmed:action&&(
    objective.kind==='pressure'?active||resolved
     :['file','control','hold','shelter','king-pressure'].includes(objective.kind)?active
-    :objective.kind==='break'?breakConfirmed:!lost
+    :objective.kind==='break'?breakConfirmed:/[+#]$/.test(move.san)&&!lost
   )});
  }
  if(!snapshots.length)return {status:'pending',reason:'이 후보의 상대 응수가 계산되지 않았습니다.'};
  const last=snapshots.at(-1);
+ const progressAt=snapshots.findIndex(pair=>pair.progress?.status==='maintain'&&(!last.lost||pair.progress.achieved));
  const realized=snapshots.findIndex(pair=>pair.confirmed||(pair.active&&!started));
  const kept=started&&snapshots.every(pair=>pair.active);
+ if(progressAt===0)return snapshots[0].progress;
  if((realized>=0&&!last.lost)||snapshots.some(pair=>pair.confirmed&&(objective.kind==='break'||objective.kind==='pressure'&&pair.move.captured==='p'))||kept){
   const first=snapshots[0];
   const preparation=realized>0||kept&&(inCheck||/[kq]/.test(first.move.flags));
@@ -57,6 +64,14 @@ function inspectReplies(fen,pv,ctx){
   }
   const evidence=realized===0?`${first.move.san} → 상대 ${first.reply.san} 뒤에도 목표가 실행되거나 유지됩니다.`:`상대의 ${first.reply.san} 응수 뒤에도 기존 목표가 유지됩니다.`;
   return {status:'maintain',reason:evidence};
+ }
+ if(progressAt>0){
+  const first=snapshots[0],later=snapshots[progressAt];
+  return {status:'prepare',reason:`${first.move.san} → 상대 ${first.reply.san} 뒤에 목표를 이어갑니다. ${later.progress.reason}`};
+ }
+ if(!last.lost){
+  const preparation=snapshots[0].progress;
+  if(preparation?.status==='prepare')return preparation;
  }
  if(last.lost){
   const initialLoss=objectiveLost(initial,objective,side,reference,initial);

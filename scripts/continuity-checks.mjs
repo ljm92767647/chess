@@ -13,7 +13,7 @@ const replay=notation=>{
 };
 const context=(study,side)=>{
  const plan=study.plans[side==='w'?0:1];
- return planContext(study.line,side,planObjective(side,plan),{goal:plan[6]},study.label);
+ return planContext(study.line,side,planObjective(side,plan,study.line),{goal:plan[6]},study.label);
 };
 const advance=lessons.french.cases.find(study=>study.label.startsWith('어드밴스'));
 const exchange=lessons.french.cases.find(study=>study.label.startsWith('익스체인지'));
@@ -25,7 +25,7 @@ const rank=(board,candidates,active=ctx,extra={})=>rankContinuations({fen:board.
 
 const direct=candidate(['c5','c3']);
 const delayed=candidate(['Bd7','Nf3','c5','c3']);
-const neutral=candidate(['Nc6','Nf3']);
+const neutral=candidate(['Bd7','Nf3']);
 assert.equal(rank(advanced,[direct]).continuation.status,'maintain');
 assert.equal(rank(advanced,[delayed]).continuation.status,'prepare');
 assert.equal(rank(advanced,[neutral]).continuation.status,'pending');
@@ -42,6 +42,22 @@ assert(planSearchMoves(advanced.fen(),ctx,'Bd7').includes('c5'));
 assert(planSearchMoves(advanced.fen(),ctx,'Bd7').includes('Bd7'));
 assert(SEARCH_MODES.deep.mainMs>SEARCH_MODES.fast.mainMs);
 assert(SEARCH_MODES.deep.planMs>SEARCH_MODES.fast.planMs);
+
+const vienna=lessons.vienna.cases.find(study=>study.label.includes('exf4'));
+const accepted=replay('e4 e5 Nc3 Nf6 f4 exf4');
+const gambit=context(vienna,'w');
+const tempos=rank(accepted,[candidate(['e5','Ng8','Nf3','d6'])],gambit);
+assert.equal(tempos.continuation.status,'maintain');
+assert.match(tempos.continuation.reason,/나이트.*Ng8/);
+assert.equal(rank(accepted,[candidate(['e5'])],gambit).continuation.status,'pending');
+assert.equal(rank(accepted,[candidate(['Bc4','c6'])],gambit).continuation.status,'maintain');
+assert(planSearchMoves(accepted.fen(),gambit,'').includes('e5'));
+
+const quiet=context(lessons.vienna.cases[0],'w');
+const developing=replay('e4 e5 Nc3 Nf6 Bc4 Nc6 d3 Bc5');
+assert.equal(rank(developing,[candidate(['Nf3','h6'])],quiet).continuation.status,'maintain');
+assert.match(rank(developing,[candidate(['Nf3','h6'])],quiet).continuation.reason,/e5 폰/);
+assert.equal(rank(developing,[candidate(['a3','h6'])],quiet).continuation.status,'pending');
 
 for(const guide of guides){
  for(const side of ['w','b']){
