@@ -5,10 +5,10 @@ import {deviationChoices,responseCandidates} from './response-candidates.js?v=20
 import {branchesAt,repertoire,sharedPly} from './study-lines.js?v=20261202-sync';
 import {canSwitchSide,defaultSide,sideName,sideTitle} from './playing-side.js?v=20261202-branches';
 import {openingRoadmap} from './roadmap.js?v=20261202-branches';
-import {planContext} from './continuity.js?v=20261203-tempo';
-import {planObjective} from './plan-objectives.js?v=20261203-tempo';
+import {planContext} from './continuity.js?v=20261203-directions';
+import {planObjective} from './plan-objectives.js?v=20261203-directions';
 import {mountHome} from './home.js?v=20261202-vienna';
-import {assessedPlan,scoreText} from './plan-analysis.js?v=20261203-tempo';
+import {assessedPlan,scoreText} from './plan-analysis.js?v=20261203-directions';
 import {choosePlan} from './plan-choice.js?v=20261202-vienna';
 import {Chess} from './chess.js';
 import {sources} from './guides.js?v=20261202-four-guides';
@@ -299,10 +299,11 @@ function calculate(searchMode='fast'){
  previewBase=null;cancelAnalysis();renderBoard();renderResearch();const id=request,fen=game.fen();
  const buttons=[$('#calculate'),$('#calculate-deep')];buttons.forEach(b=>b.disabled=true);
  $('#analysis-output').insertAdjacentHTML('afterbegin','<p id="search-progress" role="status">'+(searchMode==='deep'?'깊은 대응 탐색 중 · 약 18~30초':'빠른 대응 탐색 중 · 약 4~6초')+'</p>');
- try{worker=new Worker(new URL('./analysis-worker.js?v=20261203-tempo',import.meta.url),{type:'module'});
+ try{worker=new Worker(new URL('./analysis-worker.js?v=20261203-directions',import.meta.url),{type:'module'});
  worker.onmessage=({data})=>{if(data.id!==request||mode!=='free'||game.fen()!==data.fen)return;if(data.phase){$('#search-progress').textContent='목표를 실행할 후보와 상대 응수를 비교 중…';return;}worker?.terminate();worker=null;buttons.forEach(b=>b.disabled=false);if(data.error){$('#search-progress').textContent=data.error;return;}analysisResult=data;renderResearch();};
  worker.onerror=()=>{worker?.terminate();worker=null;if(id!==request)return;buttons.forEach(b=>b.disabled=false);$('#search-progress').textContent='계산을 시작하지 못했습니다. 다시 시도하세요.';};
- const context=planContext(line.join(' '),researchSide,currentObjective(),openingRoadmap(currentStudy.guide,selectedCase,researchSide),currentStudy.label);
+ const guide=currentStudy.guide;
+ const context=planContext(line.join(' '),researchSide,currentObjective(),openingRoadmap(guide,selectedCase,researchSide),currentStudy.label,{id:guide.id,...profile(guide)});
  const next=line[freePrefix.length+game.history().length];
  worker.postMessage({id,fen,history:[...freePrefix,...game.history()],searchMode,planMove:next,context});
  }catch{buttons.forEach(b=>b.disabled=false);$('#search-progress').textContent='이 브라우저에서 계산 기능을 사용할 수 없습니다.';}

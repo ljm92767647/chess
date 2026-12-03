@@ -6,6 +6,8 @@ const opponent = side => side==='w'?'b':'w';
 export function planObjective(side,steps,line=''){
  if(side==='w'&&line.startsWith('e4 e5 Nc3 Nf6 f4 exf4'))
   return {kind:'king',label:'e5로 흑 나이트를 물리거나, 전개 우위로 중앙의 흑 킹을 압박'};
+ if(side==='w'&&steps[2]==='h4–h5를 중앙 안정 후 준비')
+  return {kind:'wing-attack',moves:['g4','h4','g5','h5','gxh5','hxg6'],label:'g·h폰으로 흑 킹 앞의 폰을 밀어내거나 공격 파일 열기'};
  const special={
   '공격을 해소한 추가 폰 국면':{kind:'shelter',label:'킹 주변에 닿는 상대 퀸·룩·비숍의 공격을 줄이기'},
   '안전한 킹과 재료 이점':{kind:'shelter',label:'노출된 킹 주변에서 상대의 직접 공격을 줄이기'},
@@ -88,7 +90,13 @@ export function objectiveActive(board,goal,side){
  return false;
 }
 
+const kingSideKing=(board,side)=>occupants(board,'k',side).some(piece=>/[gh]/.test(piece.square[0]));
+const wingAttackPossible=(board,side)=>!kingSideKing(board,side)&&kingSideKing(board,opponent(side));
+const wingFile=(board,file,side)=>fileUsable(board,file,side)&&
+ ['q','r'].some(type=>occupants(board,type,side).length);
+
 export function objectiveAction(board,move,goal,side){
+ if(goal.kind==='wing-attack')return wingAttackPossible(board,side)&&move.piece==='p'&&goal.moves.includes(move.san.replace(/[+#]$/,''));
  if(['hold','king-pressure','shelter'].includes(goal.kind))return !objectiveActive(board,goal,side)&&objectiveActive(new Chess(move.after),goal,side);
  if(goal.kind==='pressure')return goal.pairs.some(([from,to])=>move.piece==='p'&&
   ((move.to===from&&pawnAt(board,to,opponent(side)))||(move.from===from&&move.to===to&&move.captured==='p')));
@@ -111,6 +119,12 @@ export function objectiveAction(board,move,goal,side){
 
 export function objectiveProgress(before,move,reply,after,goal,side){
  const enemy=opponent(side);
+ if(goal.kind==='wing-attack'&&objectiveAction(before,move,goal,side)&&wingAttackPossible(after,side)){
+  if('gh'.split('').some(file=>wingFile(after,file,side)&&!wingFile(before,file,side)))
+   return {status:'maintain',reason:`${move.san} → ${reply.san} 뒤 흑 킹 쪽 g·h파일 중 하나가 룩과 퀸에 열렸습니다.`};
+  if(pawnAt(after,move.to,side)&&pawnRoute(after,move.to[0],6,side,true))
+   return {status:'maintain',reason:`${move.san} → ${reply.san} 뒤에도 전진한 폰으로 흑 킹 쪽 폰을 밀어내거나 교환할 수 있습니다.`};
+ }
  if(goal.kind==='king'&&!wingKing(after,enemy)){
   const threatened=before.get(reply.from);
   const advanced=move.piece==='p'&&pawnAt(after,move.to,side);
@@ -153,6 +167,7 @@ export function objectiveProgress(before,move,reply,after,goal,side){
 }
 
 export function objectiveLost(board,goal,side,reference,start){
+ if(goal.kind==='wing-attack'&&kingSideKing(board,side))return '내 킹도 킹사이드에 있어 그쪽 폰을 밀면 내 킹의 방패가 열립니다.';
  if(goal.kind==='pressure'){
   const enemy=opponent(side);
   if(goal.pairs.some(([,square])=>pawnAt(reference,square,enemy))&&

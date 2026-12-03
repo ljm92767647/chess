@@ -1,12 +1,13 @@
 import {Chess} from './chess.js';
-import {objectiveAction,objectiveActive,objectiveLost,objectiveProgress} from './plan-objectives.js?v=20261203-tempo';
+import {objectiveAction,objectiveActive,objectiveLost,objectiveProgress} from './plan-objectives.js?v=20261203-directions';
+import {profileEvidence,londonBishopCheck} from './profile-continuity.js?v=20261203-directions';
 
 export const SEARCH_MODES={fast:{label:'빠른 대응 탐색',mainMs:3500,planMs:2500},deep:{label:'깊은 대응 탐색',mainMs:18000,planMs:12000}};
 
-export function planContext(line,side,objective,route,name){
+export function planContext(line,side,objective,route,name,profile){
  const reference=new Chess();
  for(const san of line.split(' '))reference.move(san);
- return {side,objective,reference:reference.fen(),goal:route.goal,route,name};
+ return {side,objective,reference:reference.fen(),goal:route.goal,route,name,profile};
 }
 
 export function planSearchMoves(fen,ctx,example){
@@ -15,6 +16,8 @@ export function planSearchMoves(fen,ctx,example){
  const {objective,side}=ctx;
  const moves=board.moves({verbose:true});
  const actions=moves.filter(move=>objectiveAction(board,move,objective,side)).map(move=>move.san);
+ if(ctx.profile?.id==='london'&&side==='w'&&objective.moves?.includes('e4'))actions.unshift('Bg3');
+ if(objective.kind==='wing-attack'&&actions.includes('g4'))actions.unshift('g4');
  const castle=moves.find(move=>/[kq]/.test(move.flags))?.san;
  const preparations=moves.filter(move=>['pressure','break'].includes(objective.kind)&&['n','b','r','q'].includes(move.piece)&&
   (objective.kind==='pressure'?objective.pairs.map(([square])=>square):objective.moves.map(san=>san.slice(-2)))
@@ -28,6 +31,9 @@ function inspectReplies(fen,pv,ctx){
  const started=objectiveActive(board,objective,side);
  const inCheck=board.isCheck();
  const snapshots=[];
+ const profile=ctx.profile;
+ const required=profile?[...profile.focus,...profile.paths]:[];
+ const matches=position=>required.length>0&&profileEvidence(position,reference,side,profile).length===required.length;
  for(let i=0;i+1<pv.length;i+=2){
   const move=board.move(pv[i]);
   const before=new Chess(move.before);
@@ -43,7 +49,7 @@ function inspectReplies(fen,pv,ctx){
    pawn?.type==='p'&&pawn.color===side||reply.to===move.to&&reply.captured==='p'&&
    i+3<pv.length&&board.moves({verbose:true}).some(next=>next.san===pv[i+2]&&next.to===move.to&&next.captured)
   );
-  snapshots.push({move,reply,active,lost,progress,confirmed:action&&(
+  snapshots.push({move,reply,active,lost,progress,matched:matches(board),confirmed:action&&(
    objective.kind==='pressure'?active||resolved
     :['file','control','hold','shelter','king-pressure'].includes(objective.kind)?active
     :objective.kind==='break'?breakConfirmed:/[+#]$/.test(move.san)&&!lost
@@ -51,6 +57,10 @@ function inspectReplies(fen,pv,ctx){
  }
  if(!snapshots.length)return {status:'pending',reason:'이 후보의 상대 응수가 계산되지 않았습니다.'};
  const last=snapshots.at(-1);
+ if(profile?.id==='london'&&objective.moves?.includes('e4')){
+  const bishop=londonBishopCheck(board,initial,side,snapshots);
+  if(bishop)return bishop;
+ }
  const progressAt=snapshots.findIndex(pair=>pair.progress?.status==='maintain'&&(!last.lost||pair.progress.achieved));
  const realized=snapshots.findIndex(pair=>pair.confirmed||(pair.active&&!started));
  const kept=started&&snapshots.every(pair=>pair.active);
@@ -72,6 +82,14 @@ function inspectReplies(fen,pv,ctx){
  if(!last.lost){
   const preparation=snapshots[0].progress;
   if(preparation?.status==='prepare')return preparation;
+  if(last.matched){
+   const first=snapshots[0];
+   const interrupted=snapshots.some(pair=>!pair.matched);
+   const forced=inCheck||/[kq]/.test(first.move.flags)||
+    first.move.piece!=='p'&&initial.isAttacked(first.move.from,side==='w'?'b':'w')&&!initial.isAttacked(first.move.to,side==='w'?'b':'w');
+   return {status:interrupted||forced?'prepare':'maintain',reason:
+    `${first.move.san} → 상대 ${last.reply.san}까지 확인한 국면에서도, 이 오프닝에 표시된 목적 ${profile.focus.length}개와 방향 ${profile.paths.length}개가 모두 이어집니다.`};
+  }
  }
  if(last.lost){
   const initialLoss=objectiveLost(initial,objective,side,reference,initial);
@@ -104,7 +122,7 @@ export function rankContinuations(result,ctx){
  else if(comparable.length)reason=comparable.find(candidate=>candidate.objectiveCheck.status==='pending')?.objectiveCheck.reason??reason;
  return {...result,candidates:evaluated,planCandidates:plans.slice(0,3),continuation:{
   status,reason,objective:ctx.objective?.label,goal:ctx.goal,route:ctx.route,name:ctx.name,
-  note:'엔진의 전술 평가와 상대 응수를 먼저 점검한 뒤, 선택한 변형의 표적과 실행 수단을 확인합니다. 화면의 판단은 계산한 수순 범위에 해당합니다.',
+  note:'엔진으로 전술을 확인한 뒤, 변형의 구체적 목표와 오프닝에 강조된 목적·방향이 이어지는지 봅니다. 판단은 계산한 수순 범위에 해당합니다.',
  }};
 }
 

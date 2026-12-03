@@ -5,6 +5,7 @@ import {lessons} from '../dist/lessons.js';
 import {repertoire} from '../dist/study-lines.js';
 import {planObjective} from '../dist/plan-objectives.js';
 import {planContext,rankContinuations,planSearchMoves,SEARCH_MODES} from '../dist/continuity.js';
+import {profile} from '../dist/purposes.js';
 
 const replay=notation=>{
  const board=new Chess();
@@ -58,6 +59,39 @@ const developing=replay('e4 e5 Nc3 Nf6 Bc4 Nc6 d3 Bc5');
 assert.equal(rank(developing,[candidate(['Nf3','h6'])],quiet).continuation.status,'maintain');
 assert.match(rank(developing,[candidate(['Nf3','h6'])],quiet).continuation.reason,/e5 폰/);
 assert.equal(rank(developing,[candidate(['a3','h6'])],quiet).continuation.status,'pending');
+
+const withProfile=(id,study,side)=>{
+ const guide=guides.find(guide=>guide.id===id);
+ return {...context(study,side),profile:{id,...profile(guide)}};
+};
+const dragon=lessons['sicilian-dragon'].cases[1];
+const yugoslav=replay('e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6');
+const dragonCtx=withProfile('sicilian-dragon',dragon,'w');
+assert(planSearchMoves(yugoslav.fen(),dragonCtx,'O-O-O').includes('g4'));
+assert.equal(rank(yugoslav,[candidate(['g4','h5','gxh5','Nxh5','O-O-O','Qa5'])],dragonCtx).continuation.status,'maintain');
+assert.equal(rank(yugoslav,[candidate(['g4'])],dragonCtx).continuation.status,'pending');
+assert.notEqual(context(lessons['sicilian-dragon'].cases[2],'w').objective.kind,'wing-attack');
+assert.equal(rank(yugoslav,[candidate(['Bc4','Bd7','h4','Rc8'])],dragonCtx).continuation.status,'prepare');
+
+const london=lessons.london.cases[0];
+const bishopThreat=replay('d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6 Nbd2 Bd6');
+const londonCtx=withProfile('london',london,'w');
+const londonResult=rank(bishopThreat,[candidate(['Bg3','Be7','e4','dxe4','Nxe4','O-O'])],londonCtx);
+assert.equal(londonResult.continuation.status,'prepare');
+assert.match(londonResult.continuation.reason,/Bg3.*e4/);
+const ePawnGone=rank(bishopThreat,[candidate(['Bg3','cxd4','exd4','O-O','Bd3','Nh5'])],londonCtx);
+assert.equal(ePawnGone.candidates[0].objectiveCheck.status,'new');
+assert.equal(ePawnGone.planCandidates.length,0);
+
+const italian=lessons.italian.cases[0];
+const italianCtx={...withProfile('italian',italian,'w'),objective:{kind:'file',file:'a'}};
+const openGame=replay('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6');
+const alternate=candidate(['Bd3','d6']);
+assert.equal(rank(openGame,[alternate],{...italianCtx,profile:null}).continuation.status,'pending');
+assert.match(rank(openGame,[alternate],italianCtx).continuation.reason,/목적 3개와 방향 2개가 모두/);
+const needsImbalance={...italianCtx,profile:{...italianCtx.profile,paths:[...italianCtx.profile.paths,'imbalance']}};
+assert.equal(rank(openGame,[alternate],needsImbalance).continuation.status,'pending');
+assert(!rank(openGame,[candidate(['a3','d6']),{...alternate,score:-60}],italianCtx).planCandidates.some(move=>move.san==='Bd3'));
 
 for(const guide of guides){
  for(const side of ['w','b']){

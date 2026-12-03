@@ -1,4 +1,4 @@
-import {continuationAdvice} from './continuity.js?v=20261203-tempo';
+import {continuationAdvice} from './continuity.js?v=20261203-directions';
 import {collectResult,toCandidate} from './uci.js?v=20261020-compare2';
 const merit=x=>x.scoreKind==='mate'?(x.score>0?100000-x.score:-100000-x.score):Math.max(-99000,Math.min(99000,x.score));
 export function scoreText(x){if(!x||!(x.depth>0))return '평가 미확정';return x.scoreKind==='mate'?(x.score>0?`상대 메이트까지 ${x.score}수`:`내 메이트까지 ${-x.score}수`):`${x.score>=0?'+':''}${(x.score/100).toFixed(2)}`;}
